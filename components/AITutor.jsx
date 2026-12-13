@@ -8,15 +8,31 @@ import api from "@/api";
 
 import styles from './AITutor.module.css';
 
-const AITutor = ({ questionId, question }) => {
+const INITIAL_WELCOME = {
+    role: 'model',
+    text: 'Hi! I am Vivek 👋, your AI Tutor for MCA entrance exams powered by **Maarula Classes** — India\'s No. 1 MCA entrance coaching institute.\n\nI can help you with:\n- 📐 **Mathematics** (Calculus, Algebra, Probability…)\n- 💻 **Computer Science** (DSA, DBMS, OS…)\n- 🧠 **Logical Reasoning**\n- 📝 **English**\n\nAsk me any doubt about this question!'
+};
+
+const BASE_QUICK_PROMPTS = [
+    'Step-by-step solution',
+    'Shortcut / exam trick',
+    'Key formula used',
+    'Why are other options wrong?',
+];
+
+const AITutor = ({ questionId, question, selectedOptionLabel = null, isWrongAttempt = false }) => {
     const [isOpen, setIsOpen] = useState(false);
     const [input, setInput] = useState('');
-    const [messages, setMessages] = useState([
-        { role: 'model', text: 'Hi! I am Vivek 👋, your AI Tutor for MCA entrance exams powered by **Maarula Classes** — India\'s No. 1 MCA entrance coaching institute.\n\nI can help you with:\n- 📐 **Mathematics** (Calculus, Algebra, Probability…)\n- 💻 **Computer Science** (DSA, DBMS, OS…)\n- 🧠 **Logical Reasoning**\n- 📝 **English**\n\nAsk me any doubt about this question!' }
-    ]);
+    const [messages, setMessages] = useState([INITIAL_WELCOME]);
     const [loading, setLoading] = useState(false);
     const scrollRef = useRef(null);
     const inputRef = useRef(null);
+
+    // Reset chat when switching to a different question (e.g. in Test Review Mode)
+    useEffect(() => {
+        setMessages([INITIAL_WELCOME]);
+        setInput('');
+    }, [questionId]);
 
     // Auto-scroll to bottom of chat
     useEffect(() => {
@@ -42,12 +58,13 @@ const AITutor = ({ questionId, question }) => {
         return () => { document.body.style.overflow = ''; };
     }, [isOpen]);
 
-    const handleSend = async () => {
-        if (!input.trim() || loading) return;
+    const handleSend = async (overrideText = null) => {
+        const textToSend = typeof overrideText === 'string' ? overrideText.trim() : input.trim();
+        if (!textToSend || loading) return;
 
-        const userMsg = { role: 'user', text: input.trim() };
+        const userMsg = { role: 'user', text: textToSend };
         setMessages(prev => [...prev, userMsg]);
-        setInput('');
+        if (typeof overrideText !== 'string') setInput('');
         setLoading(true);
 
         try {
@@ -182,6 +199,30 @@ const AITutor = ({ questionId, question }) => {
                         )}
                     </div>
 
+                    <div className={styles.quickPrompts} role="group" aria-label="Quick doubt prompts">
+                        {isWrongAttempt && selectedOptionLabel && (
+                            <button
+                                type="button"
+                                className={`${styles.quickChip} ${styles.quickChipWarn}`}
+                                disabled={loading}
+                                onClick={() => handleSend(`Why is Option ${selectedOptionLabel} wrong and what is the correct approach?`)}
+                            >
+                                Why was {selectedOptionLabel} wrong?
+                            </button>
+                        )}
+                        {BASE_QUICK_PROMPTS.map((prompt) => (
+                            <button
+                                key={prompt}
+                                type="button"
+                                className={styles.quickChip}
+                                disabled={loading}
+                                onClick={() => handleSend(prompt)}
+                            >
+                                {prompt}
+                            </button>
+                        ))}
+                    </div>
+
                     <div className={styles.inputArea}>
                         <input
                             ref={inputRef}
@@ -192,7 +233,7 @@ const AITutor = ({ questionId, question }) => {
                             disabled={loading}
                         />
                         <button
-                            onClick={handleSend}
+                            onClick={() => handleSend()}
                             disabled={loading || !input.trim()}
                         >
                             <Send size={18} />

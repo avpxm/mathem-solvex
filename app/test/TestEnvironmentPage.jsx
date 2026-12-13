@@ -19,8 +19,9 @@ import {
   toggleQuestionBookmark,
 } from '@/lib/studyProgress';
 
-// Dynamically import ReactPlayer to prevent hydration issues
+// Dynamically import ReactPlayer and AITutor to prevent hydration issues
 const ReactPlayer = dynamic(() => import('react-player'), { ssr: false });
+const AITutor = dynamic(() => import('@/components/AITutor'), { ssr: false });
 
 const formatVideoURL = (url) => {
   if (!url || typeof url !== 'string') return '';
@@ -1098,6 +1099,23 @@ const TestEnvironmentPage = () => {
               <LayoutGrid size={18} /> Palette
             </button>
           </div>
+
+          {isReviewMode && (fullQuestions[currentIndex] || questions[currentIndex])?._id && (() => {
+            const activeQ = fullQuestions[currentIndex] || questions[currentIndex];
+            const chosenIdx = answers[currentIndex];
+            const isWrong =
+              chosenIdx !== undefined && !Boolean(activeQ.options?.[chosenIdx]?.isCorrect);
+            const selectedOptionLabel =
+              chosenIdx !== undefined ? String.fromCharCode(65 + chosenIdx) : null;
+            return (
+              <AITutor
+                questionId={activeQ._id}
+                question={activeQ}
+                selectedOptionLabel={selectedOptionLabel}
+                isWrongAttempt={isWrong}
+              />
+            );
+          })()}
         </>
       )}
     </div>
