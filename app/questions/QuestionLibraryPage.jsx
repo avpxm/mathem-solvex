@@ -271,6 +271,7 @@ const QuestionLibraryPage = ({ initialQuestions = [], initialTotalDocs = 0, init
 
   // Personal Study View & localStorage Progress
   const [studyView, setStudyView] = useState('all'); // 'all' | 'bookmarked' | 'mistakes'
+  const [deckPage, setDeckPage] = useState(1);
   const [mounted, setMounted] = useState(false);
   const [studySummary, setStudySummary] = useState({
     bookmarkIds: [],
@@ -407,7 +408,7 @@ const QuestionLibraryPage = ({ initialQuestions = [], initialTotalDocs = 0, init
     const { signal } = controller;
 
     const params = {
-      page: currentAppliedFilters.page,
+      page: studyView === 'all' ? currentAppliedFilters.page : deckPage,
       limit: currentAppliedFilters.limit,
       search: currentAppliedFilters.search,
       exam: currentAppliedFilters.exam,
@@ -449,11 +450,11 @@ const QuestionLibraryPage = ({ initialQuestions = [], initialTotalDocs = 0, init
       });
 
     return () => controller.abort();
-  }, [currentAppliedFilters, studyView, targetIdsKey]); // Make sure this runs on filter/deck changes
+  }, [currentAppliedFilters, studyView, deckPage, targetIdsKey]); // Make sure this runs on filter/deck changes
 
-  // Clamp URL page to server-corrected page
+  // Clamp URL page to server-corrected page (only in main 'all' mode)
   useEffect(() => {
-    if (!loading && totalPages > 0 && (studyView === 'all' || totalDocs > 0)) {
+    if (studyView === 'all' && !loading && totalPages > 0) {
       const urlPage = parseInt(searchParams.get('page') || '1', 10);
       if (urlPage !== currentPage) {
         const newParams = new URLSearchParams(searchParams);
@@ -496,6 +497,10 @@ const QuestionLibraryPage = ({ initialQuestions = [], initialTotalDocs = 0, init
   // Pagination helpers
   const goToPage = (pageNumber) => {
     if (pageNumber > 0 && pageNumber <= totalPages && pageNumber !== currentPage) {
+      if (studyView !== 'all') {
+        setDeckPage(pageNumber);
+        return;
+      }
       const newParams = new URLSearchParams(searchParams);
       newParams.set('page', String(pageNumber));
       router.push('?' + newParams.toString(), { scroll: false });
@@ -937,7 +942,7 @@ const QuestionLibraryPage = ({ initialQuestions = [], initialTotalDocs = 0, init
                     type="button"
                     role="tab"
                     aria-selected={studyView === 'bookmarked'}
-                    onClick={() => setStudyView('bookmarked')}
+                    onClick={() => { setDeckPage(1); setStudyView('bookmarked'); }}
                     className={`${styles.studyTab} ${studyView === 'bookmarked' ? styles.studyTabActive : ''}`}
                   >
                     <Bookmark size={15} aria-hidden="true" />
@@ -947,7 +952,7 @@ const QuestionLibraryPage = ({ initialQuestions = [], initialTotalDocs = 0, init
                     type="button"
                     role="tab"
                     aria-selected={studyView === 'mistakes'}
-                    onClick={() => setStudyView('mistakes')}
+                    onClick={() => { setDeckPage(1); setStudyView('mistakes'); }}
                     className={`${styles.studyTab} ${studyView === 'mistakes' ? styles.studyTabActive : ''}`}
                   >
                     <AlertCircle size={15} aria-hidden="true" />

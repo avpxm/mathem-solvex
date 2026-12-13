@@ -990,7 +990,15 @@ const TestEnvironmentPage = () => {
                     <button
                       type="button"
                       className={`${styles.actionBtn} ${reviewWrongOnly ? styles.actionActive : ''}`}
-                      onClick={() => setReviewWrongOnly((prev) => !prev)}
+                      onClick={() => {
+                        setReviewWrongOnly((prev) => {
+                          const next = !prev;
+                          if (next && wrongIndices.length > 0 && !wrongIndices.includes(currentIndex)) {
+                            setCurrentIndex(wrongIndices[0]);
+                          }
+                          return next;
+                        });
+                      }}
                     >
                       <span>{reviewWrongOnly ? 'Mistakes Filter: On' : 'All Questions'}</span>
                     </button>

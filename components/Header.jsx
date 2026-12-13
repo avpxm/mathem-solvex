@@ -83,6 +83,7 @@ const Header = () => {
               <Link href="/questions?exam=AMU">AMU</Link>
               <Link href="/questions?exam=VITMEE">VITMEE</Link>
               <div className={styles.divider}></div>
+              <Link href="/topics" className={styles.specialLink}>Topic-Wise PYQ Hubs</Link>
               <Link href="/resources" className={styles.specialLink}>PYQ Paper Downloads</Link>
               <Link href="/test" className={styles.specialLink}>Practice Paper</Link>
             </div>
@@ -129,6 +130,7 @@ const Header = () => {
           <Link href="/questions?exam=VITMEE" onClick={closeMobileMenu}>VITMEE</Link>
           
           <div className={styles.mobileSectionTitle}>Downloads & Practice</div>
+          <Link href="/topics" className={pathname.startsWith('/topics') ? styles.active : ''} onClick={closeMobileMenu}>Topic-Wise PYQ Hubs</Link>
           <Link href="/resources" className={pathname.startsWith('/resources') ? styles.active : ''} onClick={closeMobileMenu}>PDF Material Downloads</Link>
           <Link href="/test" className={pathname.startsWith('/test') ? styles.active : ''} onClick={closeMobileMenu}>Solve Practice Paper</Link>
           
