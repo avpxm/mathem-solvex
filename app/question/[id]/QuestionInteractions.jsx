@@ -13,15 +13,21 @@
  * This component only controls visibility / UI state.
  */
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import { Flag } from 'lucide-react';
+import { Bookmark, CheckCircle2, AlertCircle, Eye, Flag } from 'lucide-react';
 import ServerMathContent from '@/components/ServerMathContent';
 import SmartImage from '@/components/SmartImage';
 /* PERF: Removed dead reRenderMathJax import — KaTeX is server-rendered, no client re-rendering needed */
 import styles from './SingleQuestionPage.module.css';
 import * as gtag from '@/lib/gtag';
+import {
+  getStudyProgress,
+  recordQuestionAttempt,
+  subscribeStudyProgress,
+  toggleQuestionBookmark,
+} from '@/lib/studyProgress';
 
 const ReactPlayer = dynamic(() => import('react-player'), { ssr: false });
 
@@ -53,8 +59,29 @@ export default function QuestionInteractions({
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [showExplanation, setShowExplanation] = useState(false);
   const [showVideo, setShowVideo] = useState(false);
+  const [bookmarked, setBookmarked] = useState(false);
+  const [savedStatus, setSavedStatus] = useState(null);
 
   const feedbackRef = useRef(null);
+
+  const syncProgressState = useCallback(() => {
+    if (!question?._id) return;
+    const id = String(question._id);
+    const progress = getStudyProgress();
+    setBookmarked(progress.bookmarks.includes(id));
+    setSavedStatus(progress.attempts[id]?.status || null);
+  }, [question?._id]);
+
+  useEffect(() => {
+    syncProgressState();
+    return subscribeStudyProgress(syncProgressState);
+  }, [syncProgressState]);
+
+  const handleToggleBookmark = useCallback(() => {
+    if (!question?._id) return;
+    const { bookmarked: nextState } = toggleQuestionBookmark(question._id);
+    setBookmarked(nextState);
+  }, [question?._id]);
 
   /* ── Keyboard shortcuts ── */
   useEffect(() => {
@@ -76,22 +103,29 @@ export default function QuestionInteractions({
       if (k === 'e') { e.preventDefault(); toggleExplanation(); }
       if (k === 'v' && question?.videoURL) { e.preventDefault(); setShowVideo(s => !s); }
       if (k === 's') { e.preventDefault(); revealAnswer(); }
+      if (k === 'b' && question?._id) { e.preventDefault(); handleToggleBookmark(); }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [question, isSubmitted]);
+  }, [question, isSubmitted, handleToggleBookmark]);
 
   const handleOptionSelect = (idx) => {
     if (isSubmitted) return;
+    const optionCorrect = question?.options?.[idx]?.isCorrect || false;
     setSelectedOption(idx);
     setIsSubmitted(true);
     setShowExplanation(true);
+
+    if (question?._id) {
+      recordQuestionAttempt(question._id, optionCorrect ? 'correct' : 'wrong', idx);
+      setSavedStatus(optionCorrect ? 'correct' : 'wrong');
+    }
     
     // Track Question Solve
     gtag.event('question_solve', {
       question_id: question?._id,
-      is_correct: question?.options?.[idx]?.isCorrect || false,
+      is_correct: optionCorrect,
       exam_name: question?.exam
     });
 
@@ -114,6 +148,11 @@ export default function QuestionInteractions({
   const revealAnswer = () => {
     setIsSubmitted(true);
     setShowExplanation(true);
+
+    if (question?._id) {
+      recordQuestionAttempt(question._id, 'revealed', null);
+      setSavedStatus((prev) => (prev === 'correct' || prev === 'wrong' ? prev : 'revealed'));
+    }
     
     // Track Answer Reveal
     gtag.event('question_reveal', {
@@ -129,6 +168,39 @@ export default function QuestionInteractions({
   return (
     <>
       <AITutor questionId={question?._id} question={question} />
+
+      {/* ── Study progress & bookmark bar ── */}
+      {question?._id && (
+        <div className={styles.studyBar}>
+          <div className={styles.studyStatusGroup}>
+            {savedStatus === 'correct' && (
+              <span className={`${styles.studyBadge} ${styles.studyBadgeCorrect}`}>
+                <CheckCircle2 size={14} aria-hidden="true" /> Solved Previously
+              </span>
+            )}
+            {savedStatus === 'wrong' && (
+              <span className={`${styles.studyBadge} ${styles.studyBadgeWrong}`}>
+                <AlertCircle size={14} aria-hidden="true" /> In Mistakes Deck
+              </span>
+            )}
+            {savedStatus === 'revealed' && (
+              <span className={`${styles.studyBadge} ${styles.studyBadgeRevealed}`}>
+                <Eye size={14} aria-hidden="true" /> Viewed Answer
+              </span>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={handleToggleBookmark}
+            aria-pressed={bookmarked}
+            className={`${styles.bookmarkBtn} ${bookmarked ? styles.bookmarkBtnActive : ''}`}
+            title="Bookmark for revision (Shortcut: B)"
+          >
+            <Bookmark size={15} fill={bookmarked ? 'currentColor' : 'none'} aria-hidden="true" />
+            <span>{bookmarked ? 'Bookmarked' : 'Bookmark'}</span>
+          </button>
+        </div>
+      )}
 
       {/* ── Options (interactive buttons wrapping server-rendered content) ── */}
       <section aria-label="Answer options" className={styles.optionsGrid}>

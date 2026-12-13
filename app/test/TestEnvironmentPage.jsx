@@ -12,6 +12,7 @@ import SmartImage from '@/components/SmartImage';
 import useMathJax from '@/hooks/useMathJax';
 import styles from "./TestEnvironmentPage.module.css";
 import * as gtag from '@/lib/gtag';
+import { recordBatchAttempts } from '@/lib/studyProgress';
 
 // Dynamically import ReactPlayer to prevent hydration issues
 const ReactPlayer = dynamic(() => import('react-player'), { ssr: false });
@@ -56,6 +57,7 @@ const TestEnvironmentPage = () => {
   const subject  = searchParams.get('subject') || '';
   const topic    = searchParams.get('topic') || '';
   const year     = searchParams.get('year') || '';
+  const idsParam = searchParams.get('ids') || '';
   const page     = parseInt(searchParams.get('page') || '1', 10);
   const limit    = parseInt(searchParams.get('limit') || '300', 10);
   const titleQuery = searchParams.get('search') || '';
@@ -86,6 +88,7 @@ const TestEnvironmentPage = () => {
         if (topic) params.topic = topic;
         if (titleQuery) params.search = titleQuery;
         if (year) params.year = year;
+        if (idsParam) params.ids = idsParam;
 
         const res = await api.get('/questions/public', { params });
         let data = res.data?.questions || [];
@@ -107,7 +110,9 @@ const TestEnvironmentPage = () => {
         setStatus(initialStatus);
         
         let config = EXAM_CONFIGS[(examName || '').toUpperCase()] || EXAM_CONFIGS['NIMCET'];
-        if (!year && topic) {
+        if (idsParam && !year) {
+          config = { time: Math.max(15, data.length * 2), correct: 4, incorrect: -1 };
+        } else if (!year && topic) {
           // Defaults for topic tests
           config = { time: 60, correct: 1, incorrect: 0 };
         }
@@ -119,7 +124,7 @@ const TestEnvironmentPage = () => {
       }
     };
     fetchQuestions();
-  }, [examName, subject, topic, page, limit, year, titleQuery]);
+  }, [examName, subject, topic, page, limit, year, titleQuery, idsParam]);
 
   // Reveal questions after a short delay to allow MathJax to typeset
   useEffect(() => {
@@ -170,6 +175,25 @@ const TestEnvironmentPage = () => {
       total_questions: questions.length,
     });
   }, [examName, questions.length]);
+
+  // Record attempted mock-test answers into local study progress (Solved / My Mistakes)
+  useEffect(() => {
+    if (!isTestSubmitted || questions.length === 0) return;
+    const entries = [];
+    questions.forEach((q, idx) => {
+      const selectedIdx = answers[idx];
+      if (selectedIdx === undefined || !q?._id) return;
+      const isCorrect = Boolean(q.options?.[selectedIdx]?.isCorrect);
+      entries.push({
+        id: q._id,
+        status: isCorrect ? 'correct' : 'wrong',
+        selectedOption: selectedIdx,
+      });
+    });
+    if (entries.length > 0) {
+      recordBatchAttempts(entries);
+    }
+  }, [isTestSubmitted, questions, answers]);
 
   const handleExit = () => {
     setShowExitConfirm(true);

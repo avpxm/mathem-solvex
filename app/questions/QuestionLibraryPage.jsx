@@ -14,8 +14,16 @@ import {
   ChevronRight,
   Loader2,
   RefreshCw,
-  AlertCircle
+  AlertCircle,
+  Bookmark,
+  CheckCircle2,
+  Play
 } from 'lucide-react';
+import {
+  getStudySummary,
+  subscribeStudyProgress,
+  toggleQuestionBookmark
+} from '@/lib/studyProgress';
 import styles from "./QuestionLibraryPage.module.css";
 
 const SITE_URL = 'https://question.maarula.in';
@@ -260,10 +268,26 @@ const QuestionLibraryPage = ({ initialQuestions = [], initialTotalDocs = 0, init
   // Go-to input (optional)
   const [jumpPage, setJumpPage] = useState('');
 
+  // Personal Study View & localStorage Progress
+  const [studyView, setStudyView] = useState('all'); // 'all' | 'bookmarked' | 'mistakes'
+  const [mounted, setMounted] = useState(false);
+  const [studySummary, setStudySummary] = useState({
+    bookmarkIds: [],
+    mistakeIds: [],
+    solvedCorrectIds: [],
+    attempts: {},
+  });
+
   // Refs
   const questionListRef = useRef(null);
   const filterToggleBtnRef = useRef(null);
   const isFirstMount = useRef(true);
+
+  useEffect(() => {
+    setMounted(true);
+    setStudySummary(getStudySummary());
+    return subscribeStudyProgress((next) => setStudySummary(next));
+  }, []);
 
   // URL → applied filters
   const currentAppliedFilters = useMemo(
@@ -352,10 +376,28 @@ const QuestionLibraryPage = ({ initialQuestions = [], initialTotalDocs = 0, init
     };
   }, []);
 
-  // Fetch questions on applied URL change
+  // Fetch questions on applied URL or studyView change
   useEffect(() => {
-    if (isFirstMount.current && initialQuestions.length > 0) {
+    if (studyView === 'all' && isFirstMount.current && initialQuestions.length > 0) {
       isFirstMount.current = false;
+      return;
+    }
+    isFirstMount.current = false;
+
+    const targetIds =
+      studyView === 'bookmarked'
+        ? studySummary.bookmarkIds
+        : studyView === 'mistakes'
+          ? studySummary.mistakeIds
+          : null;
+
+    if (targetIds && targetIds.length === 0) {
+      setQuestions([]);
+      setTotalDocs(0);
+      setTotalPages(1);
+      setCurrentPage(1);
+      setError(null);
+      setLoading(false);
       return;
     }
 
@@ -373,6 +415,9 @@ const QuestionLibraryPage = ({ initialQuestions = [], initialTotalDocs = 0, init
       year: currentAppliedFilters.year,
       noOptions: true,
     };
+    if (targetIds && targetIds.length > 0) {
+      params.ids = targetIds.slice(0, 100).join(',');
+    }
 
     api
       .get('/questions/public', { params, signal })
@@ -404,11 +449,11 @@ const QuestionLibraryPage = ({ initialQuestions = [], initialTotalDocs = 0, init
       });
 
     return () => controller.abort();
-  }, [currentAppliedFilters]); // Make sure this runs on filter changes
+  }, [currentAppliedFilters, studyView, studySummary.bookmarkIds, studySummary.mistakeIds]); // Make sure this runs on filter/deck changes
 
   // Clamp URL page to server-corrected page
   useEffect(() => {
-    if (!loading && totalPages > 0) {
+    if (!loading && totalPages > 0 && (studyView === 'all' || totalDocs > 0)) {
       const urlPage = parseInt(searchParams.get('page') || '1', 10);
       if (urlPage !== currentPage) {
         const newParams = new URLSearchParams(searchParams);
@@ -417,7 +462,7 @@ const QuestionLibraryPage = ({ initialQuestions = [], initialTotalDocs = 0, init
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loading, totalPages, currentPage]);
+  }, [loading, totalPages, currentPage, studyView, totalDocs]);
 
   // Clear filters (applied + staged)
   const clearAllFilters = () => {
@@ -859,6 +904,70 @@ const QuestionLibraryPage = ({ initialQuestions = [], initialTotalDocs = 0, init
 
           {/* List header & controls */}
           <div className={styles.listControlsContainer}>
+            {/* Personal Study Decks (hydrated client-side) */}
+            {mounted && (
+              <div className={styles.studyDeckBar} role="tablist" aria-label="Question Study Views">
+                <div className={styles.studyTabs}>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={studyView === 'all'}
+                    onClick={() => setStudyView('all')}
+                    className={`${styles.studyTab} ${studyView === 'all' ? styles.studyTabActive : ''}`}
+                  >
+                    All Questions
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={studyView === 'bookmarked'}
+                    onClick={() => setStudyView('bookmarked')}
+                    className={`${styles.studyTab} ${studyView === 'bookmarked' ? styles.studyTabActive : ''}`}
+                  >
+                    <Bookmark size={15} aria-hidden="true" />
+                    Bookmarked ({studySummary.bookmarkIds.length})
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={studyView === 'mistakes'}
+                    onClick={() => setStudyView('mistakes')}
+                    className={`${styles.studyTab} ${studyView === 'mistakes' ? styles.studyTabActive : ''}`}
+                  >
+                    <AlertCircle size={15} aria-hidden="true" />
+                    My Mistakes ({studySummary.mistakeIds.length})
+                  </button>
+                </div>
+
+                {studySummary.solvedCorrectIds.length > 0 && studyView === 'all' && (
+                  <span className={styles.solvedCounterPill}>
+                    <CheckCircle2 size={14} aria-hidden="true" />
+                    {studySummary.solvedCorrectIds.length} Solved
+                  </span>
+                )}
+
+                {studyView === 'mistakes' && studySummary.mistakeIds.length > 0 && (
+                  <Link
+                    href={`/test?ids=${encodeURIComponent(studySummary.mistakeIds.slice(0, 100).join(','))}`}
+                    className={styles.practiceDeckBtn}
+                  >
+                    <Play size={14} aria-hidden="true" />
+                    Practice Mistakes Test
+                  </Link>
+                )}
+
+                {studyView === 'bookmarked' && studySummary.bookmarkIds.length > 0 && (
+                  <Link
+                    href={`/test?ids=${encodeURIComponent(studySummary.bookmarkIds.slice(0, 100).join(','))}`}
+                    className={styles.practiceDeckBtn}
+                  >
+                    <Play size={14} aria-hidden="true" />
+                    Practice Bookmarks Test
+                  </Link>
+                )}
+              </div>
+            )}
+
             <div className={styles.listHeader}>
               <span id="list-status" role="status" aria-live="polite">
                 {loading ? (
@@ -954,19 +1063,50 @@ const QuestionLibraryPage = ({ initialQuestions = [], initialTotalDocs = 0, init
               </div>
             ) : questions.length > 0 ? (
               <>
-                {questions.map((q) => (
-                  <Link href={`/question/${q?._id}`} key={q?._id} className={styles.questionCard}>
-                    <div className={styles.tags}>
-                      {q?.exam && <span className={styles.tag}>{q.exam}</span>}
-                      {q?.subject && <span className={styles.tag}>{q.subject}</span>}
-                      {q?.year && <span className={styles.tag}>{q.year}</span>}
+                {questions.map((q) => {
+                  const qId = q?._id ? String(q._id) : '';
+                  const isBookmarked = mounted && qId && studySummary.bookmarkIds.includes(qId);
+                  const attemptStatus = mounted && qId ? studySummary.attempts[qId]?.status : null;
+
+                  return (
+                    <div key={q?._id} className={styles.questionCard}>
+                      <div className={styles.cardTopRow}>
+                        <div className={styles.tags}>
+                          {q?.exam && <span className={styles.tag}>{q.exam}</span>}
+                          {q?.subject && <span className={styles.tag}>{q.subject}</span>}
+                          {q?.year && <span className={styles.tag}>{q.year}</span>}
+                          {attemptStatus === 'correct' && (
+                            <span className={`${styles.statusPill} ${styles.statusCorrect}`}>✓ Solved</span>
+                          )}
+                          {attemptStatus === 'wrong' && (
+                            <span className={`${styles.statusPill} ${styles.statusWrong}`}>✕ Mistake</span>
+                          )}
+                          {attemptStatus === 'revealed' && (
+                            <span className={`${styles.statusPill} ${styles.statusRevealed}`}>Viewed</span>
+                          )}
+                        </div>
+                        {mounted && qId && (
+                          <button
+                            type="button"
+                            onClick={() => toggleQuestionBookmark(qId)}
+                            aria-pressed={isBookmarked}
+                            aria-label={isBookmarked ? 'Remove bookmark' : 'Bookmark question'}
+                            className={`${styles.cardBookmarkBtn} ${isBookmarked ? styles.cardBookmarkBtnActive : ''}`}
+                            title={isBookmarked ? 'Remove bookmark' : 'Bookmark for revision'}
+                          >
+                            <Bookmark size={16} fill={isBookmarked ? 'currentColor' : 'none'} aria-hidden="true" />
+                          </button>
+                        )}
+                      </div>
+                      <Link href={`/question/${q?._id}`} className={styles.cardBodyLink}>
+                        <div className={styles.questionText}>
+                          <MathPreview latexString={q?.questionText || ''} />
+                        </div>
+                        <div className={styles.viewLink}>View Solution &rarr;</div>
+                      </Link>
                     </div>
-                    <div className={styles.questionText}>
-                      <MathPreview latexString={q?.questionText || ''} />
-                    </div>
-                    <div className={styles.viewLink}>View Solution &rarr;</div>
-                  </Link>
-                ))}
+                  );
+                })}
 
                 {/* Pagination (advanced) */}
                 {totalPages > 1 && (
@@ -1028,11 +1168,29 @@ const QuestionLibraryPage = ({ initialQuestions = [], initialTotalDocs = 0, init
               </>
             ) : (
               <div className={styles.noResults} role="status" aria-live="polite">
-                <h3>No Questions Found</h3>
-                <p>Try clearing some filters or adjusting your search term.</p>
-                <button onClick={clearAllFilters} className={styles.clearAllFiltersButton}>
-                  Clear All Filters
-                </button>
+                <h3>
+                  {studyView === 'bookmarked'
+                    ? 'No Bookmarked Questions Yet'
+                    : studyView === 'mistakes'
+                      ? 'No Mistakes Recorded Yet'
+                      : 'No Questions Found'}
+                </h3>
+                <p>
+                  {studyView === 'bookmarked'
+                    ? 'Click the bookmark icon on any question to save it for quick revision.'
+                    : studyView === 'mistakes'
+                      ? 'Questions you miss while practicing or taking mock tests will automatically appear here for revision.'
+                      : 'Try clearing some filters or adjusting your search term.'}
+                </p>
+                {studyView !== 'all' ? (
+                  <button onClick={() => setStudyView('all')} className={styles.clearAllFiltersButton}>
+                    Browse All Questions
+                  </button>
+                ) : (
+                  <button onClick={clearAllFilters} className={styles.clearAllFiltersButton}>
+                    Clear All Filters
+                  </button>
+                )}
               </div>
             )}
           </div>

@@ -670,9 +670,127 @@
   background: #fff;
   border: 1px solid var(--border-light);
   border-radius: 20px;
-  padding: 30px;
-  text-decoration: none;
+  padding: 26px 30px;
   transition: all 0.3s;
+}
+
+.cardTopRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.cardBodyLink {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+
+.cardBookmarkBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--border-light);
+  background: #fff;
+  color: var(--text-dim);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+
+.cardBookmarkBtn:hover {
+  border-color: #f59e0b;
+  color: #b45309;
+  background: #fffbeb;
+}
+
+.cardBookmarkBtnActive {
+  border-color: #f59e0b;
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.studyDeckBar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.studyTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.studyTab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-light);
+  background: #f8fafc;
+  color: var(--text-dim);
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.studyTab:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.studyTabActive {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.studyTabActive:hover {
+  color: #fff;
+}
+
+.solvedCounterPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #047857;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
+.practiceDeckBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--primary);
+  color: #fff;
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 700;
+  transition: opacity 0.2s;
+}
+
+.practiceDeckBtn:hover {
+  opacity: 0.92;
 }
 
 .questionCard:hover {
@@ -683,8 +801,31 @@
 
 .tags {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 12px;
+}
+
+.statusPill {
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.statusCorrect {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.statusWrong {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.statusRevealed {
+  background: #f1f5f9;
+  color: #475569;
 }
 
 .tag {

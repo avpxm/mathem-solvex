@@ -304,6 +304,7 @@ export default async function Page({ params, searchParams }) {
             <span><span className={styles.kbd}>E</span> for explanation</span>
             <span><span className={styles.kbd}>V</span> for video</span>
             <span><span className={styles.kbd}>S</span> to reveal answer</span>
+            <span><span className={styles.kbd}>B</span> to bookmark</span>
           </div>
 
           {/* ── Question card ── */}
