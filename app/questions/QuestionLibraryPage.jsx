@@ -377,6 +377,12 @@ const QuestionLibraryPage = ({ initialQuestions = [], initialTotalDocs = 0, init
     };
   }, []);
 
+  const targetIdsKey = useMemo(() => {
+    if (studyView === 'bookmarked') return studySummary.bookmarkIds.slice(0, 100).join(',');
+    if (studyView === 'mistakes') return studySummary.mistakeIds.slice(0, 100).join(',');
+    return null;
+  }, [studyView, studySummary.bookmarkIds, studySummary.mistakeIds]);
+
   // Fetch questions on applied URL or studyView change
   useEffect(() => {
     if (studyView === 'all' && isFirstMount.current && initialQuestions.length > 0) {
@@ -385,14 +391,7 @@ const QuestionLibraryPage = ({ initialQuestions = [], initialTotalDocs = 0, init
     }
     isFirstMount.current = false;
 
-    const targetIds =
-      studyView === 'bookmarked'
-        ? studySummary.bookmarkIds
-        : studyView === 'mistakes'
-          ? studySummary.mistakeIds
-          : null;
-
-    if (targetIds && targetIds.length === 0) {
+    if (targetIdsKey !== null && targetIdsKey === '') {
       setQuestions([]);
       setTotalDocs(0);
       setTotalPages(1);
@@ -416,8 +415,8 @@ const QuestionLibraryPage = ({ initialQuestions = [], initialTotalDocs = 0, init
       year: currentAppliedFilters.year,
       noOptions: true,
     };
-    if (targetIds && targetIds.length > 0) {
-      params.ids = targetIds.slice(0, 100).join(',');
+    if (targetIdsKey) {
+      params.ids = targetIdsKey;
     }
 
     api
@@ -450,7 +449,7 @@ const QuestionLibraryPage = ({ initialQuestions = [], initialTotalDocs = 0, init
       });
 
     return () => controller.abort();
-  }, [currentAppliedFilters, studyView, studySummary.bookmarkIds, studySummary.mistakeIds]); // Make sure this runs on filter/deck changes
+  }, [currentAppliedFilters, studyView, targetIdsKey]); // Make sure this runs on filter/deck changes
 
   // Clamp URL page to server-corrected page
   useEffect(() => {

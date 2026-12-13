@@ -65,13 +65,20 @@ export async function generateMetadata({ searchParams }) {
 export default async function Page({ params, searchParams }) {
   const resolvedParams = await params;
   const resolvedSearchParams = await searchParams;
+  const pageStr = resolvedSearchParams?.page || '1';
+  const page = Math.max(parseInt(String(pageStr), 10) || 1, 1);
 
   let initialQuestions = [];
   let initialTotalDocs = 0;
   let initialTotalPages = 1;
 
   try {
-    const queryParams = new URLSearchParams(resolvedSearchParams);
+    const queryParams = new URLSearchParams();
+    Object.entries(resolvedSearchParams || {}).forEach(([k, v]) => {
+      if (v !== undefined && v !== null) {
+        queryParams.set(k, Array.isArray(v) ? String(v[0]) : String(v));
+      }
+    });
     queryParams.set('noOptions', 'true');
     const res = await fetch(`${API_BASE}/api/questions/public?${queryParams.toString()}`, { next: { revalidate: 3600 } });
     if (res.ok) {
@@ -143,9 +150,6 @@ export default async function Page({ params, searchParams }) {
       },
     ],
   };
-
-  const pageStr = resolvedSearchParams.page || '1';
-  const page = parseInt(pageStr, 10);
 
   return (
     <>
