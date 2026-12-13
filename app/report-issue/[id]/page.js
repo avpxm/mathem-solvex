@@ -1,7 +1,7 @@
 import ClientComp from "./ReportIssuePage.jsx";
 
 export const metadata = {
-  title: "Report an Issue | Mathem Solvex",
+  title: "Report an Issue",
   robots: {
     index: false,
     follow: false,

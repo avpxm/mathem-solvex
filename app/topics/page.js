@@ -9,7 +9,7 @@ const SITE_URL = "https://question.maarula.in";
 export const revalidate = 3600;
 
 export const metadata = {
-  title: "MCA Entrance Topic-Wise PYQ Hubs (NIMCET & CUET PG) | Mathem Solvex",
+  title: "MCA Entrance Topic-Wise PYQ Hubs (NIMCET & CUET PG)",
   description:
     "Explore topic-wise previous year questions, high-yield study tips, printable worksheets, and mock tests across Mathematics, Computer Science, Logical Reasoning, and English for NIMCET & CUET PG.",
   alternates: {

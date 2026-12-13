@@ -39,13 +39,13 @@ export async function generateMetadata({ params }) {
   const displayTitle = matchedKey || decoded;
   const url = `${SITE_URL}/resources/${encodeURIComponent(displayTitle)}`;
 
-  if (!data) return { title: `${displayTitle} Papers | Mathem Solvex` };
+  if (!data) return { title: `${displayTitle} Papers` };
 
   const yearCount = data.yearwise?.length || 0;
   const topicCount = data.topicwise?.length || 0;
 
   return {
-    title: `${displayTitle} Previous Year Papers PDF — Free Download | Mathem Solvex`,
+    title: `${displayTitle} Previous Year Papers PDF — Free Download`,
     description: `Download ${yearCount} official ${displayTitle} previous year question papers PDF free. ${topicCount > 0 ? `Plus ${topicCount} topic-wise PDFs. ` : ''}Year-wise and topic-wise solutions for MCA entrance by Maarula Classes.`,
     keywords: `${displayTitle} PYQ PDF, ${displayTitle} previous year papers, ${displayTitle} question paper download, ${displayTitle} MCA entrance`,
     alternates: {

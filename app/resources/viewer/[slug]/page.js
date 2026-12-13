@@ -28,7 +28,7 @@ export async function generateMetadata({ params }) {
   const url = `https://question.maarula.in/resources/viewer/${encodeURIComponent(pdf.slug)}`;
 
   return {
-    title: `${pdf.name} - Official PYQ PDF | Mathem Solvex`,
+    title: `${pdf.name} - Official PYQ PDF`,
     description: `Access and read the official ${pdf.name} previous year question paper. High-performance viewer with dark mode and reading enhancements.`,
     alternates: { canonical: url },
     openGraph: {

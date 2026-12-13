@@ -3,7 +3,7 @@ import ClientComp from "./ResultsPage.jsx";
 const SITE_URL = 'https://question.maarula.in';
 
 export const metadata = {
-  title: "Student Results & Success Stories | NIMCET & CUET-PG Toppers | Maarula Classes",
+  title: "Student Results & Success Stories — NIMCET & CUET-PG Toppers",
   description: "See the proven track record of Maarula Classes. Our students consistently top NIMCET, CUET-PG & MCA entrance exams with AIR ranks. 1000+ selections in top NITs and central universities.",
   keywords: "NIMCET toppers, CUET PG results, MCA entrance results, Maarula Classes results, NIMCET AIR ranks",
   alternates: {

@@ -59,7 +59,7 @@ export async function generateMetadata({ params }) {
   const url = `${SITE_URL}/paper/${encodeURIComponent(displayExam)}/${decodedYear}`;
 
   return {
-    title: `${displayExam} ${decodedYear} Full Paper — Solve Online | Mathem Solvex`,
+    title: `${displayExam} ${decodedYear} Full Paper — Solve Online`,
     description: `Attempt the complete ${displayExam} ${decodedYear} previous year question paper online in exam-like interface. Practice all questions with solutions on Mathem Solvex by Maarula Classes.`,
     keywords: `${displayExam} ${decodedYear} paper, ${displayExam} previous year paper online, ${displayExam} PYQ practice, MCA entrance mock test`,
     alternates: {

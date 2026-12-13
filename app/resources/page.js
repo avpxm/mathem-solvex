@@ -4,7 +4,7 @@ import { getDynamicResources, getAllPdfs } from '@/utils/pdf';
 const SITE_URL = 'https://question.maarula.in';
 
 export const metadata = {
-  title: "Download NIMCET, CUET-PG & MCA Entrance PYQ Papers PDF | Mathem Solvex",
+  title: "Download NIMCET, CUET-PG & MCA Entrance PYQ Papers PDF",
   description: "Free PDF downloads of official previous year question papers for NIMCET, CUET PG, JAMIA, MAH-CET, AMU, WB-JECA & VITMEE. Year-wise and topic-wise papers with solutions by Maarula Classes.",
   keywords: "NIMCET PYQ PDF, CUET PG previous year papers, MCA entrance question papers download, NIMCET papers free download, CUET PG papers PDF",
   alternates: {

@@ -29,7 +29,7 @@ export async function generateMetadata({ params }) {
     const url = `${SITE_URL}/articles/${slug}`;
 
     return {
-      title: `${post.title} | Maarula Classes`,
+      title: `${post.title} - Maarula Classes`,
       description,
       authors: [{ name: "Vivek Kumar", url: SITE_URL }],
       alternates: {
@@ -54,7 +54,7 @@ export async function generateMetadata({ params }) {
       },
     };
   } catch (error) {
-    return { title: "Maarula Classes | Latest Updates" };
+    return { title: "Latest Updates" };
   }
 }
 

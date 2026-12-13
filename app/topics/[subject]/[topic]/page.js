@@ -53,7 +53,7 @@ export async function generateMetadata({ params }) {
   const entry = await resolveTopicEntry(subject, topic);
   const url = `${SITE_URL}/topics/${entry.subjectSlug}/${entry.topicSlug}`;
 
-  const title = `${entry.topic} (${entry.subject}) PYQs & Practice Test | Mathem Solvex`;
+  const title = `${entry.topic} (${entry.subject}) PYQs & Practice Test`;
   const description = `Solve ${entry.topic} previous year questions in ${entry.subject} for NIMCET, CUET PG, JAMIA, and MAH-CET MCA entrance exams. Includes step-by-step solutions, timed topic drills, and printable worksheets.`;
 
   return {

@@ -2,7 +2,7 @@ import React, { Suspense } from "react";
 import PrintWorksheetClient from "./PrintWorksheetClient";
 
 export const metadata = {
-  title: "Printable PYQ Worksheet & Answer Key | Mathem Solvex",
+  title: "Printable PYQ Worksheet & Answer Key",
   description:
     "Generate a clean printable PDF worksheet and answer key from NIMCET, CUET PG, JAMIA, MAH-CET, AMU, and VITMEE previous year questions.",
   alternates: {
