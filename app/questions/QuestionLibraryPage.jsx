@@ -1,9 +1,12 @@
 "use client";
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { useSearchParams, usePathname, useRouter } from 'next/navigation';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 
 import api from "@/api";
+
+const DailyChallengeWidget = dynamic(() => import('@/components/DailyChallengeWidget'), { ssr: false });
 
 import MathPreview from '@/components/MathPreview';
 import {
@@ -922,6 +925,9 @@ const QuestionLibraryPage = ({ initialQuestions = [], initialTotalDocs = 0, init
               </>
             )}
           </nav>
+
+          {/* Daily Question of the Day Challenge (rotates daily at 00:00 IST) */}
+          <DailyChallengeWidget inline />
 
           {/* List header & controls */}
           <div className={styles.listControlsContainer}>

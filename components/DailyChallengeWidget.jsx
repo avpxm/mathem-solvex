@@ -5,14 +5,30 @@ import Link from "next/link";
 import { Flame, CheckCircle2, XCircle, ArrowRight, Bookmark, Sparkles } from "lucide-react";
 import api from "@/api";
 import MathPreview from "@/components/MathPreview";
+import SmartImage from "@/components/SmartImage";
 import {
   getStudySummary,
   recordQuestionAttempt,
   subscribeStudyProgress,
+  toggleQuestionBookmark,
 } from "@/lib/studyProgress";
 import styles from "./DailyChallengeWidget.module.css";
 
-export default function DailyChallengeWidget() {
+const getIstDateKey = () =>
+  new Date(Date.now() + 330 * 60 * 1000).toISOString().slice(0, 10);
+
+const formatDisplayDate = (dateKey) => {
+  if (!dateKey) return "";
+  try {
+    const [y, m, d] = dateKey.split("-").map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    return dt.toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
+  } catch {
+    return dateKey;
+  }
+};
+
+export default function DailyChallengeWidget({ inline = false }) {
   const [daily, setDaily] = useState(null);
   const [selectedIdx, setSelectedIdx] = useState(null);
   const [summary, setSummary] = useState({
@@ -30,13 +46,14 @@ export default function DailyChallengeWidget() {
     const unsub = subscribeStudyProgress(setSummary);
 
     let active = true;
+    const todayKey = getIstDateKey();
     api
-      .get("/questions/daily")
+      .get("/questions/daily", { params: { d: todayKey } })
       .then((res) => {
         if (!active) return;
         const q = res?.data?.question || null;
         if (q?._id) {
-          setDaily({ dateKey: res.data.dateKey, question: q });
+          setDaily({ dateKey: res.data.dateKey || todayKey, question: q });
           const current = getStudySummary();
           const prevAttempt = current.attempts?.[String(q._id)];
           if (prevAttempt && typeof prevAttempt.selectedOption === "number") {
@@ -57,6 +74,8 @@ export default function DailyChallengeWidget() {
   const q = daily?.question;
   if (!q) return null;
 
+  const qId = String(q._id);
+  const isBookmarked = summary.bookmarkIds.includes(qId);
   const isAnswered = selectedIdx !== null;
   const chosenOpt = isAnswered ? q.options?.[selectedIdx] : null;
   const isCorrect = Boolean(chosenOpt?.isCorrect);
@@ -68,13 +87,19 @@ export default function DailyChallengeWidget() {
     recordQuestionAttempt(q._id, right ? "correct" : "wrong", idx);
   };
 
+  const displayDate = formatDisplayDate(daily?.dateKey);
+
   return (
-    <section className={styles.wrapper} aria-label="Question of the Day and Study Streak">
+    <section
+      className={inline ? styles.wrapperInline : styles.wrapper}
+      aria-label="Question of the Day and Study Streak"
+    >
       <div className={styles.card}>
         <div className={styles.topBar}>
           <div className={styles.titleGroup}>
             <span className={styles.kicker}>
-              <Sparkles size={14} aria-hidden="true" /> Question of the Day
+              <Sparkles size={14} aria-hidden="true" />
+              Question of the Day{displayDate ? ` · ${displayDate}` : ""}
             </span>
             <div className={styles.metaChips}>
               {q.exam && <span className={styles.metaChip}>{q.exam}</span>}
@@ -94,21 +119,32 @@ export default function DailyChallengeWidget() {
               <Flame size={15} aria-hidden="true" />
               {summary.streakCount} Day{summary.streakCount === 1 ? "" : "s"} Streak
             </span>
-            {summary.solvedCorrectIds.length > 0 && (
-              <Link href="/questions" className={styles.miniStat}>
-                ✓ {summary.solvedCorrectIds.length} Solved
-              </Link>
-            )}
-            {summary.bookmarkIds.length > 0 && (
-              <Link href="/questions" className={styles.miniStat}>
-                <Bookmark size={12} aria-hidden="true" /> {summary.bookmarkIds.length}
-              </Link>
-            )}
+            <button
+              type="button"
+              onClick={() => toggleQuestionBookmark(qId)}
+              aria-pressed={isBookmarked}
+              aria-label={isBookmarked ? "Remove bookmark" : "Bookmark Question of the Day"}
+              className={`${styles.bookmarkBtn} ${isBookmarked ? styles.bookmarkBtnActive : ""}`}
+              title={isBookmarked ? "Bookmarked" : "Bookmark for revision"}
+            >
+              <Bookmark size={14} fill={isBookmarked ? "currentColor" : "none"} aria-hidden="true" />
+            </button>
           </div>
         </div>
 
         <div className={styles.questionText}>
           <MathPreview latexString={q.questionText || ""} />
+          {q.questionImageURL && (
+            <div className={styles.qImageWrap}>
+              <SmartImage
+                src={q.questionImageURL}
+                alt="Question of the Day figure"
+                width={540}
+                height={280}
+                style={{ maxWidth: "100%", height: "auto", borderRadius: 10 }}
+              />
+            </div>
+          )}
         </div>
 
         {Array.isArray(q.options) && q.options.length > 0 && (
@@ -148,7 +184,7 @@ export default function DailyChallengeWidget() {
               </span>
             </div>
           ) : (
-            <span className={styles.promptHint}>Pick an option above to log today&apos;s streak.</span>
+            <span className={styles.promptHint}>Changes daily at 12:00 AM IST · Pick an option to build your streak.</span>
           )}
 
           <Link href={`/question/${q._id}`} className={styles.solutionLink}>
