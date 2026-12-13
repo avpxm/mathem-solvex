@@ -33,58 +33,71 @@ const formatVideoURL = (url) => {
   return cleanUrl;
 };
 
-// Ordering for sections in palette
-const SECTION_ORDER = {
-  'MATHEMATICS': 1,
-  'ANALYTICAL ABILITY & LOGICAL REASONING': 2,
-  'COMPUTER AWARENESS': 3,
-  'GENERAL ENGLISH': 4,
+// Substring-based ordering for exam sections in palette & analytics
+const getSectionOrderWeight = (subjectName = '') => {
+  const s = String(subjectName).toUpperCase();
+  if (s.includes('MATH')) return 1;
+  if (s.includes('REASON') || s.includes('ANALYTICAL') || s.includes('APTITUDE') || s.includes('QUANT')) return 2;
+  if (s.includes('COMP') || s.includes('DSA') || s.includes('OPERATING') || s.includes('DBMS') || s.includes('DIGITAL')) return 3;
+  if (s.includes('ENGLISH')) return 4;
+  return 99;
 };
 
 const EXAM_CONFIGS = {
   'NIMCET': {
     label: 'NIMCET',
     time: 120, // minutes
+    defaultLimit: 120,
     marking: 'special',
     correct: 12,
     incorrect: -3,
-    sections: ['MATHEMATICS', 'ANALYTICAL ABILITY & LOGICAL REASONING', 'COMPUTER AWARENESS', 'GENERAL ENGLISH']
+    sectionQuotas: [
+      { subject: 'Mathematics', limit: 50 },
+      { subject: 'Reasoning', limit: 40 },
+      { subject: 'Computer', limit: 20 },
+      { subject: 'English', limit: 10 },
+    ],
   },
   'CUET PG': {
     label: 'CUET PG',
     time: 75,
+    defaultLimit: 75,
     marking: 'standard',
     correct: 4,
-    incorrect: -1
+    incorrect: -1,
   },
   'JAMIA': {
     label: 'JAMIA',
-    time: 90,
+    time: 120,
+    defaultLimit: 100,
     marking: 'standard',
     correct: 1,
-    incorrect: -0.25
+    incorrect: -0.25,
   },
   'MAH-CET': {
     label: 'MAH-CET',
     time: 90,
+    defaultLimit: 100,
     marking: 'standard',
     correct: 2,
-    incorrect: 0
+    incorrect: 0,
   },
   'AMU': {
     label: 'AMU',
     time: 120,
+    defaultLimit: 100,
     marking: 'standard',
     correct: 1,
-    incorrect: -0.25
+    incorrect: -0.25,
   },
   'VITMEE': {
     label: 'VITMEE',
     time: 120,
+    defaultLimit: 100,
     marking: 'standard',
     correct: 1,
-    incorrect: 0
-  }
+    incorrect: 0,
+  },
 };
 
 const QUICK_EXAM_PRESETS = ['NIMCET', 'CUET PG', 'JAMIA', 'MAH-CET', 'AMU', 'VITMEE'];
@@ -93,10 +106,10 @@ const resolveExamConfig = ({ examName, year, topic, idsParam, questionCount }) =
   const key = (examName || '').toUpperCase();
   const base = EXAM_CONFIGS[key] || EXAM_CONFIGS['NIMCET'];
   if (idsParam && !year) {
-    return { time: Math.max(15, (questionCount || 10) * 2), marking: 'standard', correct: 4, incorrect: -1 };
+    return { time: Math.max(15, (questionCount || 10) * 2), defaultLimit: 100, marking: 'standard', correct: 4, incorrect: -1 };
   }
   if (!year && topic) {
-    return { time: 60, marking: 'standard', correct: 1, incorrect: 0 };
+    return { time: 60, defaultLimit: 20, marking: 'standard', correct: 1, incorrect: 0 };
   }
   return base;
 };
@@ -123,8 +136,12 @@ const TestEnvironmentPage = () => {
   const year     = searchParams.get('year') || '';
   const idsParam = searchParams.get('ids') || '';
   const page     = parseInt(searchParams.get('page') || '1', 10);
-  const limit    = parseInt(searchParams.get('limit') || '300', 10);
+  const rawLimit = searchParams.get('limit');
+  const explicitLimit = rawLimit ? parseInt(rawLimit, 10) : null;
   const titleQuery = searchParams.get('search') || '';
+
+  // When visiting /test directly without exam/topic/ids, default to NIMCET exam pattern
+  const effectiveExam = examName || (!subject && !topic && !idsParam && !titleQuery ? 'NIMCET' : '');
 
   const [questions, setQuestions] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -147,20 +164,20 @@ const TestEnvironmentPage = () => {
 
   const sessionStorageKey = useMemo(
     () =>
-      `maarula_test_session_v1:${examName}|${subject}|${topic}|${year}|${page}|${limit}|${titleQuery}|${idsParam}`,
-    [examName, subject, topic, year, page, limit, titleQuery, idsParam]
+      `maarula_test_session_v1:${effectiveExam}|${subject}|${topic}|${year}|${page}|${explicitLimit || 'auto'}|${titleQuery}|${idsParam}`,
+    [effectiveExam, subject, topic, year, page, explicitLimit, titleQuery, idsParam]
   );
 
   const activeConfig = useMemo(
     () =>
       resolveExamConfig({
-        examName,
+        examName: effectiveExam,
         year,
         topic,
         idsParam,
         questionCount: questions.length,
       }),
-    [examName, year, topic, idsParam, questions.length]
+    [effectiveExam, year, topic, idsParam, questions.length]
   );
 
   // Keep bookmark indicator synced with localStorage
@@ -170,46 +187,104 @@ const TestEnvironmentPage = () => {
     return subscribeStudyProgress(sync);
   }, []);
 
-  // Fetch Questions
+  // Fetch Questions according to exam schedule / year paper / topic drill
   useEffect(() => {
     const fetchQuestions = async () => {
       setLoading(true);
-      try {
-        const params = { page, limit };
-        if (examName) params.exam = examName;
-        if (subject) params.subject = subject;
-        if (topic) params.topic = topic;
-        if (titleQuery) params.search = titleQuery;
-        if (year) params.year = year;
-        if (idsParam) params.ids = idsParam;
+      setSavedSession(null);
+      setIsTestStarted(false);
+      setIsTestSubmitted(false);
+      setIsReviewMode(false);
+      setReviewWrongOnly(false);
+      setCurrentIndex(0);
+      setAnswers({});
+      setQuestionTimes({});
 
-        const res = await api.get('/questions/public', { params });
-        let data = res.data?.questions || [];
-        
-        // Sort based on Section Order
+      try {
+        const config = resolveExamConfig({
+          examName: effectiveExam,
+          year,
+          topic,
+          idsParam,
+          questionCount: 0,
+        });
+
+        let data = [];
+
+        if (idsParam) {
+          const res = await api.get('/questions/public', {
+            params: { ids: idsParam, limit: explicitLimit || 100 },
+          });
+          data = res.data?.questions || [];
+        } else if (
+          !year &&
+          !subject &&
+          !topic &&
+          !titleQuery &&
+          !explicitLimit &&
+          effectiveExam.toUpperCase() === 'NIMCET' &&
+          Array.isArray(config.sectionQuotas)
+        ) {
+          // Exact NIMCET blueprint: 50 Maths + 40 Reasoning + 20 Computer + 10 English = 120 Qs (1000 Marks)
+          const responses = await Promise.all(
+            config.sectionQuotas.map((sec) =>
+              api.get('/questions/public', {
+                params: {
+                  exam: 'NIMCET',
+                  subject: sec.subject,
+                  page,
+                  limit: sec.limit,
+                },
+              })
+            )
+          );
+          const seen = new Set();
+          responses.forEach((r) => {
+            (r.data?.questions || []).forEach((q) => {
+              const qId = String(q._id || '');
+              if (qId && !seen.has(qId)) {
+                seen.add(qId);
+                data.push(q);
+              }
+            });
+          });
+        } else {
+          const targetLimit = explicitLimit || (year ? 300 : config.defaultLimit || 30);
+          const params = { page, limit: targetLimit };
+          if (effectiveExam) params.exam = effectiveExam;
+          if (subject) params.subject = subject;
+          if (topic) params.topic = topic;
+          if (titleQuery) params.search = titleQuery;
+          if (year) params.year = year;
+
+          const res = await api.get('/questions/public', { params });
+          data = res.data?.questions || [];
+        }
+
+        // Sort based on official Section Order
         data.sort((a, b) => {
-          const wA = SECTION_ORDER[(a.subject || '').toUpperCase()] || 99;
-          const wB = SECTION_ORDER[(b.subject || '').toUpperCase()] || 99;
+          const wA = getSectionOrderWeight(a.subject);
+          const wB = getSectionOrderWeight(b.subject);
           if (wA !== wB) return wA - wB;
           return (parseInt(a.questionNumber) || 0) - (parseInt(b.questionNumber) || 0);
         });
 
         setQuestions(data);
-        
+
         const initialStatus = {};
         data.forEach((_, index) => {
           initialStatus[index] = 'unvisited';
         });
         setStatus(initialStatus);
-        
-        const config = resolveExamConfig({
-          examName,
+
+        const resolvedAfter = resolveExamConfig({
+          examName: effectiveExam,
           year,
           topic,
           idsParam,
           questionCount: data.length,
         });
-        const initialDuration = config.time * 60;
+        const initialDuration = resolvedAfter.time * 60;
         setTimeLeft(initialDuration);
 
         // Check for saved in-progress attempt matching this test
@@ -243,7 +318,7 @@ const TestEnvironmentPage = () => {
       }
     };
     fetchQuestions();
-  }, [examName, subject, topic, page, limit, year, titleQuery, idsParam, sessionStorageKey]);
+  }, [effectiveExam, subject, topic, page, explicitLimit, year, titleQuery, idsParam, sessionStorageKey]);
 
   // Auto-save active test session & track per-question time
   useEffect(() => {
@@ -306,10 +381,10 @@ const TestEnvironmentPage = () => {
 
     // Track Test Submit (scores tracked separately after results computed)
     gtag.event('test_submit', {
-      exam_name: examName,
+      exam_name: effectiveExam,
       total_questions: questions.length,
     });
-  }, [examName, questions.length]);
+  }, [effectiveExam, questions.length]);
 
   useEffect(() => {
     if (isTestStarted && !isTestSubmitted && !isReviewMode && timeLeft === 0 && questions.length > 0) {
@@ -331,7 +406,7 @@ const TestEnvironmentPage = () => {
     
     // Track Test Start
     gtag.event('test_start', {
-      exam_name: examName,
+      exam_name: effectiveExam,
       subject: subject,
       topic: topic,
       year: year,
@@ -410,7 +485,7 @@ const TestEnvironmentPage = () => {
     
     // Track Question View
     gtag.event('test_question_view', {
-      exam_name: examName,
+      exam_name: effectiveExam,
       question_index: index + 1,
       total_questions: questions.length
     });
@@ -538,7 +613,7 @@ const TestEnvironmentPage = () => {
         };
       }
       const sec = sectionMap[sectionName];
-      const { pos, neg } = getQuestionPoints(q, examName, activeConfig);
+      const { pos, neg } = getQuestionPoints(q, effectiveExam, activeConfig);
       const qTime = questionTimes[idx] || 0;
 
       sec.total += 1;
@@ -569,7 +644,7 @@ const TestEnvironmentPage = () => {
     });
 
     const sections = Object.values(sectionMap).sort(
-      (a, b) => (SECTION_ORDER[a.subject.toUpperCase()] || 99) - (SECTION_ORDER[b.subject.toUpperCase()] || 99)
+      (a, b) => getSectionOrderWeight(a.subject) - getSectionOrderWeight(b.subject)
     );
     const attemptedCount = correct + incorrect;
     const avgTimePerAttempt = attemptedCount > 0 ? Math.round(totalTimeSpent / attemptedCount) : 0;
@@ -584,15 +659,15 @@ const TestEnvironmentPage = () => {
       avgTimePerAttempt,
       sections,
     };
-  }, [isTestSubmitted, questions, answers, examName, activeConfig, questionTimes]);
+  }, [isTestSubmitted, questions, answers, effectiveExam, activeConfig, questionTimes]);
 
   const maxMarkString = useMemo(() => {
     const totalMax = questions.reduce(
-      (acc, q) => acc + getQuestionPoints(q, examName, activeConfig).pos,
+      (acc, q) => acc + getQuestionPoints(q, effectiveExam, activeConfig).pos,
       0
     );
     return totalMax.toString();
-  }, [examName, questions, activeConfig]);
+  }, [effectiveExam, questions, activeConfig]);
 
   if (loading) {
     return (
@@ -622,7 +697,7 @@ const TestEnvironmentPage = () => {
   }, {});
 
   const sortedSubjects = Object.keys(groupedQuestions).sort((a, b) => {
-    return (SECTION_ORDER[a.toUpperCase()] || 99) - (SECTION_ORDER[b.toUpperCase()] || 99);
+    return getSectionOrderWeight(a) - getSectionOrderWeight(b);
   });
 
   return (
@@ -654,8 +729,8 @@ const TestEnvironmentPage = () => {
             <span className={styles.exitBtnText}>Exit</span>
           </button>
           <div className={styles.examInfo}>
-            <h1>{(examName || 'Mock').toUpperCase()} Mock Test</h1>
-            <span>{topic || subject || 'Full Paper'}</span>
+            <h1>{(effectiveExam || 'Practice').toUpperCase()} Mock Test</h1>
+            <span>{topic || subject || (year ? `${year} Full Paper` : 'Full Pattern Mock')}</span>
           </div>
         </div>
         
@@ -708,7 +783,7 @@ const TestEnvironmentPage = () => {
                 <span className={styles.presetLabel}>Switch Exam Pattern:</span>
                 <div className={styles.presetPills}>
                   {QUICK_EXAM_PRESETS.map((preset) => {
-                    const active = (examName || 'NIMCET').toUpperCase() === preset;
+                    const active = effectiveExam.toUpperCase() === preset;
                     return (
                       <button
                         key={preset}
@@ -764,7 +839,7 @@ const TestEnvironmentPage = () => {
                  <li>Progress is auto-saved locally so accidental refreshes won&apos;t lose your attempt.</li>
                  <li>When the timer reaches zero, the examination will end automatically.</li>
                  <li>The Question Palette shows the status of each question using different colors.</li>
-                 {((examName || '').toUpperCase() === 'NIMCET' && activeConfig.marking === 'special') ? (
+                 {(effectiveExam.toUpperCase() === 'NIMCET' && activeConfig.marking === 'special') ? (
                    <>
                     <li><strong>Mathematics:</strong> +12 / -3</li>
                     <li><strong>Analytical Ability:</strong> +6 / -1.5</li>
