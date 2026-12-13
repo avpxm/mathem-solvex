@@ -13,9 +13,13 @@ const EarlyBirdPopup = dynamic(() => import("@/components/EarlyBirdPopup"), { ss
 
 export default function ConditionalLayout({ children }) {
   const pathname = usePathname();
-  const isTestRoute = pathname === "/test" || pathname?.startsWith("/test/");
+  const isStandaloneRoute =
+    pathname === "/test" ||
+    pathname?.startsWith("/test/") ||
+    pathname === "/questions/print" ||
+    pathname?.startsWith("/questions/print/");
 
-  if (isTestRoute) {
+  if (isStandaloneRoute) {
     return (
       <main className="main-content-wrapper">
         {children}

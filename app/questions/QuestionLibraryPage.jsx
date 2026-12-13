@@ -17,7 +17,8 @@ import {
   AlertCircle,
   Bookmark,
   CheckCircle2,
-  Play
+  Play,
+  Printer
 } from 'lucide-react';
 import {
   getStudySummary,
@@ -521,6 +522,22 @@ const QuestionLibraryPage = ({ initialQuestions = [], initialTotalDocs = 0, init
     currentAppliedFilters.search
   );
 
+  const printSetHref = useMemo(() => {
+    const qp = new URLSearchParams();
+    if (studyView === 'bookmarked' && studySummary.bookmarkIds.length > 0) {
+      qp.set('ids', studySummary.bookmarkIds.slice(0, 100).join(','));
+    } else if (studyView === 'mistakes' && studySummary.mistakeIds.length > 0) {
+      qp.set('ids', studySummary.mistakeIds.slice(0, 100).join(','));
+    } else {
+      if (currentAppliedFilters.exam) qp.set('exam', currentAppliedFilters.exam);
+      if (currentAppliedFilters.subject) qp.set('subject', currentAppliedFilters.subject);
+      if (currentAppliedFilters.year) qp.set('year', String(currentAppliedFilters.year));
+      if (currentAppliedFilters.search) qp.set('search', currentAppliedFilters.search);
+    }
+    const qs = qp.toString();
+    return `/questions/print${qs ? `?${qs}` : ''}`;
+  }, [currentAppliedFilters, studyView, studySummary.bookmarkIds, studySummary.mistakeIds]);
+
   // pageTitle helper
   const pageTitle = useMemo(() => {
     const bits = [];
@@ -980,6 +997,9 @@ const QuestionLibraryPage = ({ initialQuestions = [], initialTotalDocs = 0, init
               </span>
 
               <div className={styles.headerControls}>
+                <Link href={printSetHref} className={styles.printSetLink}>
+                  <Printer size={16} aria-hidden="true" /> Print Set
+                </Link>
                 <button
                   ref={filterToggleBtnRef}
                   className={styles.filterToggleButton}

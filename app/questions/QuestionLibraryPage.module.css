@@ -489,6 +489,33 @@
   color: var(--primary);
 }
 
+.headerControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.printSetLink {
+  background: #f8fafc;
+  border: 1px solid var(--border-light);
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-main);
+  text-decoration: none;
+  transition: all 0.2s;
+}
+
+.printSetLink:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
 /* Inline Filter Panel */
 @media (max-width: 1023px) {
   .filterPanel { display: none !important; }

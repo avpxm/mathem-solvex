@@ -15,7 +15,8 @@ import {
   CheckCircle2,
   ListOrdered,
   X,
-  Menu
+  Menu,
+  Printer
 } from 'lucide-react';
 import dynamic from 'next/dynamic';
 const ReactPlayer = dynamic(() => import('react-player'), { ssr: false });
@@ -228,9 +229,17 @@ const FullPaperViewPage = ({ initialQuestions = [] }) => {
             <h1>{examName} {year} Paper</h1>
             <p>Interactive Mock Paper &bull; {totalQ} Questions</p>
           </div>
-          <Link href={`/resources/${encodeURIComponent(examName)}`} className={styles.backBtn}>
-            <ArrowLeft size={18} /> Exit Paper
-          </Link>
+          <div className={styles.actionArea}>
+            <Link
+              href={`/questions/print?exam=${encodeURIComponent(examName || '')}&year=${encodeURIComponent(year || '')}&limit=200`}
+              className={styles.backBtn}
+            >
+              <Printer size={18} /> Print / PDF
+            </Link>
+            <Link href={`/resources/${encodeURIComponent(examName)}`} className={styles.backBtn}>
+              <ArrowLeft size={18} /> Exit Paper
+            </Link>
+          </div>
         </div>
 
         <div className={styles.contentLayout}>
