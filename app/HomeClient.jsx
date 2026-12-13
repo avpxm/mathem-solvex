@@ -23,6 +23,10 @@ const ClassroomSlider = dynamic(() => import("../components/ClassroomSlider"), {
   loading: () => <div className={styles.skeleton} />
 });
 
+const DailyChallengeWidget = dynamic(() => import("../components/DailyChallengeWidget"), {
+  ssr: false
+});
+
 
 function RevealSection({ children, className = "", style = {} }) {
   const sectionRef = useRef(null);
@@ -115,6 +119,9 @@ export default function HomeClient() {
           </RevealSection>
         </div>
       </section>
+
+      {/* QUESTION OF THE DAY & STREAK WIDGET */}
+      <DailyChallengeWidget />
 
       {/* FEATURES SECTION */}
       <section className={styles.featuresSection}>
