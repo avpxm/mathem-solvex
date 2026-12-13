@@ -334,7 +334,7 @@ export default function QuestionInteractions({
       {/* ── Report Issue Link ── */}
       {question?._id && (
         <div className={styles.reportSection}>
-          <Link href={`/report-issue/${question._id}`} className={styles.reportLink}>
+          <Link href={`/report-issue/${question._id}`} rel="nofollow" className={styles.reportLink}>
             <Flag size={15} aria-hidden="true" />
             <span>Report an issue with this question</span>
           </Link>

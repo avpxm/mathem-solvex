@@ -13,31 +13,36 @@ export default async function sitemap() {
     fetchTopicHubCatalog(),
   ]);
 
+  // Stable reference date for static/hub pages avoids unnecessary lastmod churn
+  const staticLastMod = new Date('2026-04-01T00:00:00Z');
+  const todayBucket = new Date();
+  todayBucket.setUTCHours(0, 0, 0, 0);
+
   // Static & primary hub pages
   const staticRoutes = [
-    { url: `${SITE_URL}`, lastModified: new Date(), changeFrequency: 'daily', priority: 1.0 },
-    { url: `${SITE_URL}/questions`, lastModified: new Date(), changeFrequency: 'daily', priority: 0.9 },
-    { url: `${SITE_URL}/topics`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.9 },
-    { url: `${SITE_URL}/test`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.9 },
-    { url: `${SITE_URL}/articles`, lastModified: new Date(), changeFrequency: 'daily', priority: 0.9 },
-    { url: `${SITE_URL}/resources`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.85 },
-    { url: `${SITE_URL}/about`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.7 },
-    { url: `${SITE_URL}/results`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.7 },
-    { url: `${SITE_URL}/contact`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.5 },
-    { url: `${SITE_URL}/llms.txt`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.6 },
-    { url: `${SITE_URL}/llms-full.txt`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.6 },
+    { url: `${SITE_URL}`, lastModified: todayBucket, changeFrequency: 'daily', priority: 1.0 },
+    { url: `${SITE_URL}/questions`, lastModified: todayBucket, changeFrequency: 'daily', priority: 0.9 },
+    { url: `${SITE_URL}/topics`, lastModified: staticLastMod, changeFrequency: 'weekly', priority: 0.9 },
+    { url: `${SITE_URL}/test`, lastModified: staticLastMod, changeFrequency: 'weekly', priority: 0.9 },
+    { url: `${SITE_URL}/articles`, lastModified: todayBucket, changeFrequency: 'daily', priority: 0.9 },
+    { url: `${SITE_URL}/resources`, lastModified: staticLastMod, changeFrequency: 'weekly', priority: 0.85 },
+    { url: `${SITE_URL}/about`, lastModified: staticLastMod, changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${SITE_URL}/results`, lastModified: staticLastMod, changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${SITE_URL}/contact`, lastModified: staticLastMod, changeFrequency: 'monthly', priority: 0.5 },
+    { url: `${SITE_URL}/llms.txt`, lastModified: staticLastMod, changeFrequency: 'weekly', priority: 0.6 },
+    { url: `${SITE_URL}/llms-full.txt`, lastModified: staticLastMod, changeFrequency: 'weekly', priority: 0.6 },
   ];
 
   const examHubNames = ['NIMCET', 'CUET PG', 'JAMIA', 'MAH-CET', 'AMU', 'VITMEE'];
   const questionHubRoutes = examHubNames.map((exam) => ({
     url: `${SITE_URL}/questions?exam=${encodeURIComponent(exam)}`,
-    lastModified: new Date(),
+    lastModified: todayBucket,
     changeFrequency: 'daily',
     priority: 0.85,
   }));
   const testHubRoutes = ['NIMCET', 'CUET PG'].map((exam) => ({
     url: `${SITE_URL}/test?exam=${encodeURIComponent(exam)}`,
-    lastModified: new Date(),
+    lastModified: staticLastMod,
     changeFrequency: 'weekly',
     priority: 0.85,
   }));
@@ -81,7 +86,7 @@ export default async function sitemap() {
   // Exam Resource pages (e.g., /resources/NIMCET)
   const examRoutes = Object.keys(dynamicResources).map((exam) => ({
     url: `${SITE_URL}/resources/${encodeURIComponent(exam)}`,
-    lastModified: new Date(),
+    lastModified: staticLastMod,
     changeFrequency: 'weekly',
     priority: 0.8,
   }));
@@ -89,7 +94,7 @@ export default async function sitemap() {
   // PDF Viewer pages (e.g., /resources/viewer/nimcet-2026-official-paper...)
   const pdfViewerRoutes = allPdfs.map((pdf) => ({
     url: `${SITE_URL}/resources/viewer/${encodeURIComponent(pdf.slug)}`,
-    lastModified: new Date(),
+    lastModified: staticLastMod,
     changeFrequency: 'monthly',
     priority: 0.7,
   }));
@@ -102,7 +107,7 @@ export default async function sitemap() {
         if (paper.year) {
           paperRoutes.push({
             url: `${SITE_URL}/paper/${encodeURIComponent(exam)}/${encodeURIComponent(paper.year)}`,
-            lastModified: new Date(),
+            lastModified: staticLastMod,
             changeFrequency: 'monthly',
             priority: 0.65,
           });
@@ -113,7 +118,7 @@ export default async function sitemap() {
 
   const topicHubRoutes = topicCatalog.map((item) => ({
     url: `${SITE_URL}/topics/${encodeURIComponent(item.subjectSlug)}/${encodeURIComponent(item.topicSlug)}`,
-    lastModified: new Date(),
+    lastModified: todayBucket,
     changeFrequency: 'weekly',
     priority: 0.85,
   }));

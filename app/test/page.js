@@ -12,7 +12,7 @@ export async function generateMetadata({ searchParams }) {
 
   const bits = [exam, year, subject, topic].filter(Boolean);
   const prefix = bits.length ? `${bits.join(' ')} ` : 'NIMCET & CUET-PG ';
-  const title = `${prefix}Online Mock Test | Free CBT Practice | Mathem Solvex`;
+  const title = `${prefix}Online Mock Test | Free CBT Practice`;
   const description = `Attempt a free timed ${prefix}computer-based mock test on Mathem Solvex by Maarula Classes. Real exam timer, section palette, negative marking, and instant detailed solutions.`;
 
   const params = new URLSearchParams();
@@ -87,12 +87,20 @@ export default async function Page({ params, searchParams }) {
     ],
   };
 
+  const canonicalParams = new URLSearchParams();
+  if (resolvedSearchParams?.exam) canonicalParams.set('exam', String(resolvedSearchParams.exam));
+  if (resolvedSearchParams?.subject) canonicalParams.set('subject', String(resolvedSearchParams.subject));
+  if (resolvedSearchParams?.topic) canonicalParams.set('topic', String(resolvedSearchParams.topic));
+  if (resolvedSearchParams?.year) canonicalParams.set('year', String(resolvedSearchParams.year));
+  const canonicalQuery = canonicalParams.toString();
+  const pageUrl = `${SITE_URL}/test${canonicalQuery ? `?${canonicalQuery}` : ''}`;
+
   const learningResourceLd = {
     "@context": "https://schema.org",
     "@type": "LearningResource",
     "name": `${exam} Free Online Mock Test Simulator`,
     "description": "Interactive computer-based MCA entrance mock test environment with real exam marking scheme, timer, and step-by-step solutions.",
-    "url": `${SITE_URL}/test`,
+    "url": pageUrl,
     "learningResourceType": "Practice Test",
     "educationalLevel": "Post-Graduate",
     "isAccessibleForFree": true,

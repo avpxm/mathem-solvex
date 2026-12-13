@@ -6,24 +6,28 @@ export async function generateMetadata({ searchParams }) {
   const resolvedSearchParams = await searchParams;
   const exam = resolvedSearchParams.exam || '';
   const subject = resolvedSearchParams.subject || '';
+  const topic = resolvedSearchParams.topic || '';
   const year = resolvedSearchParams.year || '';
   const search = resolvedSearchParams.search || '';
+  const view = resolvedSearchParams.view || '';
   const pageStr = resolvedSearchParams.page || '1';
-  const page = parseInt(pageStr, 10);
+  const page = parseInt(pageStr, 10) || 1;
 
   const bits = [];
   if (exam) bits.push(exam);
   if (subject) bits.push(subject);
+  if (topic) bits.push(topic);
   if (year) bits.push(year);
   if (search) bits.push(`"${search}"`);
   
   const prefix = bits.length ? `${bits.join(' ')} PYQs | ` : '';
-  const pageNum = page > 1 ? `Page ${page} | ` : '';
-  const title = `${prefix}MCA Entrance Question Bank ${pageNum}| Maarula Classes`;
+  const pageNum = page > 1 ? ` - Page ${page}` : '';
+  const title = `${prefix}MCA Entrance Question Bank${pageNum}`;
 
   const descBits = [];
   if (exam) descBits.push(exam);
   if (subject) descBits.push(subject);
+  if (topic) descBits.push(topic);
   if (year) descBits.push(`Year ${year}`);
   if (search) descBits.push(`matching "${search}"`);
   
@@ -34,6 +38,7 @@ export async function generateMetadata({ searchParams }) {
   const canonicalParams = new URLSearchParams();
   if (exam) canonicalParams.set('exam', exam);
   if (subject) canonicalParams.set('subject', subject);
+  if (topic) canonicalParams.set('topic', topic);
   if (year) canonicalParams.set('year', year);
   if (page > 1) canonicalParams.set('page', String(page));
   const canonicalQuery = canonicalParams.toString();
@@ -43,11 +48,12 @@ export async function generateMetadata({ searchParams }) {
   return {
     title,
     description,
+    robots: search || view ? { index: false, follow: true } : { index: true, follow: true },
     alternates: {
       canonical: canonicalUrl,
     },
     openGraph: {
-      title,
+      title: `${title} | Mathem Solvex`,
       description,
       url: canonicalUrl,
       type: "website",
@@ -55,7 +61,7 @@ export async function generateMetadata({ searchParams }) {
     },
     twitter: {
       card: "summary_large_image",
-      title,
+      title: `${title} | Mathem Solvex`,
       description,
       images: [image],
     },
@@ -100,11 +106,20 @@ export default async function Page({ params, searchParams }) {
     ],
   };
 
+  const canonicalParams = new URLSearchParams();
+  if (resolvedSearchParams?.exam) canonicalParams.set('exam', String(resolvedSearchParams.exam));
+  if (resolvedSearchParams?.subject) canonicalParams.set('subject', String(resolvedSearchParams.subject));
+  if (resolvedSearchParams?.topic) canonicalParams.set('topic', String(resolvedSearchParams.topic));
+  if (resolvedSearchParams?.year) canonicalParams.set('year', String(resolvedSearchParams.year));
+  if (page > 1) canonicalParams.set('page', String(page));
+  const canonicalQuery = canonicalParams.toString();
+  const pageCanonicalUrl = `https://question.maarula.in/questions${canonicalQuery ? `?${canonicalQuery}` : ''}`;
+
   const webPageLd = {
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": "MCA Entrance PYQ Question Bank",
-    "url": "https://question.maarula.in/questions",
+    "url": pageCanonicalUrl,
     "description": "Practice 17+ years of MCA entrance PYQs (NIMCET, CUET PG, JAMIA, MAH-CET, AMU, VITMEE) with step-by-step LaTeX and video solutions.",
     "isPartOf": { "@type": "WebSite", "name": "Mathem Solvex", "url": "https://question.maarula.in" },
   };

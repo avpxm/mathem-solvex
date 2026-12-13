@@ -14,11 +14,54 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
+import { notFound } from 'next/navigation';
 import Breadcrumb from '@/components/Breadcrumb';
 import ServerMathContent from '@/components/ServerMathContent';
 import QuestionInteractions from './QuestionInteractions';
 import { renderMathSSR, toPlainTextSSR } from '@/utils/renderMathSSR';
+import { toTopicSlug } from '@/lib/topicsCatalog';
 import styles from './SingleQuestionPage.module.css';
+
+function formatSidebarSnippet(raw = '', maxLen = 100) {
+  const clean = String(raw)
+    .replace(/<\/(td|th|tr|p|div|h[1-6]|li)>/gi, ' ')
+    .replace(/<br\s*\/?>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (clean.length <= maxLen) return renderMathSSR(clean);
+
+  // Avoid slicing inside LaTeX delimiters ($...$, $$...$$, \(...\), \[...\])
+  const tokenRegex = /(\$\$[\s\S]*?\$\$|\$[^\n$]+?\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\))/g;
+  let out = '';
+  let lastIndex = 0;
+  let match;
+
+  while ((match = tokenRegex.exec(clean)) !== null) {
+    const prose = clean.slice(lastIndex, match.index);
+    if (out.length + prose.length >= maxLen) {
+      out += prose.slice(0, Math.max(0, maxLen - out.length)).trimEnd() + '…';
+      return renderMathSSR(out);
+    }
+    out += prose;
+    const mathTok = match[0];
+    if (out.length + mathTok.length > maxLen + 20) {
+      out = out.trimEnd() + '…';
+      return renderMathSSR(out);
+    }
+    out += mathTok;
+    lastIndex = tokenRegex.lastIndex;
+  }
+
+  const tail = clean.slice(lastIndex);
+  if (out.length + tail.length > maxLen) {
+    out += tail.slice(0, Math.max(0, maxLen - out.length)).trimEnd() + '…';
+  } else {
+    out += tail;
+  }
+  return renderMathSSR(out);
+}
 
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3001';
@@ -64,7 +107,7 @@ export async function generateMetadata({ params }) {
     const subjectLabel = question.subject || '';
     const yearLabel = question.year || '';
 
-    const title = `${examLabel} ${yearLabel} ${subjectLabel} PYQ — ${titleSnippet}… | Mathem Solvex`;
+    const title = `${examLabel} ${yearLabel} ${subjectLabel} PYQ — ${titleSnippet}…`;
     const description = `Practice this ${subjectLabel} question from ${examLabel} ${yearLabel} with step-by-step solution and video explanation. ${plainText}`;
     const image =
       question.questionImageURL ||
@@ -76,7 +119,7 @@ export async function generateMetadata({ params }) {
       description,
       alternates: { canonical: url },
       openGraph: {
-        title,
+        title: `${title} | Mathem Solvex`,
         description,
         url,
         images: [{ url: image }],
@@ -85,13 +128,13 @@ export async function generateMetadata({ params }) {
       },
       twitter: {
         card: 'summary_large_image',
-        title,
+        title: `${title} | Mathem Solvex`,
         description,
         images: [image],
       },
     };
   } catch {
-    return { title: 'Mathem Solvex | Question PYQ Solutions' };
+    return { title: 'Question PYQ Solutions' };
   }
 }
 
@@ -206,17 +249,29 @@ export default async function Page({ params, searchParams }) {
   /* ── Fetch data once on the server ── */
   let question = null;
   let related = [];
+  let isPermanentNotFound = false;
 
   try {
     const [qRes, rRes] = await Promise.all([
       fetch(`${API_BASE}/api/questions/public/${id}`, { next: { revalidate: 86400 } }),
       fetch(`${API_BASE}/api/questions/public/${id}/related`, { next: { revalidate: 86400 } }),
     ]);
-    question = await qRes.json();
-    const rData = await rRes.json();
-    related = Array.isArray(rData) ? rData : [];
+    if (qRes.status === 404 || qRes.status === 400) {
+      isPermanentNotFound = true;
+    } else if (qRes.ok) {
+      question = await qRes.json();
+      if (!question?.questionText) isPermanentNotFound = true;
+    }
+    if (rRes.ok) {
+      const rData = await rRes.json();
+      related = Array.isArray(rData) ? rData : [];
+    }
   } catch {
-    // Render graceful fallback below
+    // Transient API failure handled below
+  }
+
+  if (isPermanentNotFound) {
+    notFound();
   }
 
   /* ── Pre-render math server-side with KaTeX ── */
@@ -230,15 +285,9 @@ export default async function Page({ params, searchParams }) {
   const jsonLd = question?.questionText ? buildQAPageJsonLd(question, id) : null;
   const faqJsonLd = question?.questionText ? buildFAQJsonLd(question) : null;
 
-  /* ── Not found state ── */
+  /* ── Unavailable fallback state (no Soft 404 indexing) ── */
   if (!question?.questionText) {
-    return (
-      <main className={styles.loading}>
-        <h1>Question not found</h1>
-        <p>This question may have been removed or the URL is incorrect.</p>
-        <Link href="/questions">← Browse all questions</Link>
-      </main>
-    );
+    notFound();
   }
 
   const examLabel = question.exam || 'Exam';
@@ -253,7 +302,8 @@ export default async function Page({ params, searchParams }) {
       { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
       { '@type': 'ListItem', position: 2, name: 'Questions', item: `${SITE_URL}/questions` },
       { '@type': 'ListItem', position: 3, name: examLabel, item: `${SITE_URL}/questions?exam=${encodeURIComponent(examLabel)}` },
-      { '@type': 'ListItem', position: 4, name: `Q. ${questionNumber}` },
+      { '@type': 'ListItem', position: 4, name: subjectLabel, item: `${SITE_URL}/questions?exam=${encodeURIComponent(examLabel)}&subject=${encodeURIComponent(subjectLabel)}` },
+      { '@type': 'ListItem', position: 5, name: `Q. ${questionNumber}`, item: `${SITE_URL}/question/${id}` },
     ],
   };
 
@@ -281,7 +331,7 @@ export default async function Page({ params, searchParams }) {
 
       <div className={styles.pageLayout}>
         {/* ══════════ MAIN CONTENT ══════════ */}
-        <main className={styles.mainContent}>
+        <div className={styles.mainContent}>
 
           {/* Breadcrumb navigation */}
           <Breadcrumb
@@ -347,28 +397,6 @@ export default async function Page({ params, searchParams }) {
               Choose the correct answer:
             </h2>
 
-            {/*
-              ── CRAWLABLE FALLBACK OPTIONS (no-JS) ──
-              Rendered as a plain ordered list inside a <noscript> and also
-              as a visually-hidden section so search engines always see all
-              four options + the correct answer without executing JS.
-            */}
-            <section
-              className={styles.seoOnly}
-              aria-hidden="true"
-              id="seo-options"
-            >
-              <ol>
-                {question.options?.map((opt, idx) => (
-                  <li key={idx} data-correct={opt.isCorrect ? 'true' : undefined}>
-                    <strong>{String.fromCharCode(65 + idx)}.</strong>{' '}
-                    <span dangerouslySetInnerHTML={{ __html: optionHtmlList[idx] }} />
-                    {opt.isCorrect && <em> (Correct Answer)</em>}
-                  </li>
-                ))}
-              </ol>
-            </section>
-
             {/* Correct answer — crawlable, hidden visually */}
             {(() => {
               const correctIdx = question.options?.findIndex((o) => o.isCorrect);
@@ -411,7 +439,7 @@ export default async function Page({ params, searchParams }) {
             />
           </article>
 
-        </main>
+        </div>
 
         {/* ══════════ SIDEBAR ══════════ */}
         <aside className={styles.sidebar} aria-label="Related content">
@@ -435,7 +463,7 @@ export default async function Page({ params, searchParams }) {
                     )}
                     <span
                       dangerouslySetInnerHTML={{
-                        __html: renderMathSSR((r.questionText || '').slice(0, 100) + '…'),
+                        __html: formatSidebarSnippet(r.questionText || '', 100),
                       }}
                     />
                   </Link>
@@ -454,10 +482,10 @@ export default async function Page({ params, searchParams }) {
               aria-label="Explore more practice links"
               className={styles.exploreNav}
             >
-              {/* 1. Topic-scoped link (most specific) */}
-              {question.topic && question.exam && (
+              {/* 1. Topic-scoped SEO Hub link (most specific) */}
+              {question.topic && question.subject && (
                 <Link
-                  href={`/questions?exam=${encodeURIComponent(question.exam)}&topic=${encodeURIComponent(question.topic)}`}
+                  href={`/topics/${encodeURIComponent(toTopicSlug(question.subject))}/${encodeURIComponent(toTopicSlug(question.topic))}`}
                   className={`${styles.relatedItem} ${styles.relatedItemStrong}`}
                 >
                   <span className={styles.relatedChip} style={{ background: 'var(--primary)', color: '#fff' }}>Topic</span>
