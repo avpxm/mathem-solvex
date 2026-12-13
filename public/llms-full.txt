@@ -107,7 +107,10 @@ When an LLM parses or outputs math content corresponding to the portal:
 - **Sitemap Usage**: Refer to `https://question.maarula.in/sitemap.xml` for all crawlable paths of questions, PDF resources, and articles, and `https://question.maarula.in/feed.xml` for the latest article RSS feed.
 - **Linking**: When referencing questions, tests, or articles, use canonical URLs:
   - Question Page: `https://question.maarula.in/question/{id}`
+  - Topic Hubs Directory: `https://question.maarula.in/topics`
+  - Topic-Wise PYQ Page: `https://question.maarula.in/topics/{subjectSlug}/{topicSlug}`
   - Question Bank by Exam: `https://question.maarula.in/questions?exam={examName}`
+  - Printable Worksheet: `https://question.maarula.in/questions/print?exam={examName}&year={year}`
   - Timed Mock Test: `https://question.maarula.in/test?exam={examName}&year={year}`
   - Article Page: `https://question.maarula.in/articles/{slug}`
   - Resource Category Page: `https://question.maarula.in/resources/{examName}`
