@@ -84,6 +84,7 @@ const Footer = () => {
           <h4>Free Resources</h4>
           <ul>
             <li><Link href="/questions">Previous Year Papers</Link></li>
+            <li><Link href="/topics">Topic-Wise PYQ Hubs</Link></li>
             <li><a href="https://maarulaclasses.classx.co.in/test-series" target="_blank" rel="noopener noreferrer">Free Mock Tests</a></li>
             <li><a href="https://www.youtube.com/channel/UCbwZSQOJnn9ZkkT3dTiUCWg" target="_blank" rel="noopener noreferrer">Strategy Videos</a></li>
             <li><a href="https://maarula.in/resources/" target="_blank" rel="noopener noreferrer">Syllabus</a></li>

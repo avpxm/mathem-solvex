@@ -1,4 +1,5 @@
 import { getDynamicResources, getAllPdfs } from "@/utils/pdf";
+import { fetchTopicHubCatalog } from "@/lib/topicsCatalog";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3001';
 const SITE_URL = 'https://question.maarula.in';
@@ -6,15 +7,17 @@ const SITE_URL = 'https://question.maarula.in';
 export const revalidate = 86400; // 24 hours ISR sitemap cache
 
 export default async function sitemap() {
-  const [dynamicResources, allPdfs] = await Promise.all([
+  const [dynamicResources, allPdfs, topicCatalog] = await Promise.all([
     getDynamicResources(),
     getAllPdfs(),
+    fetchTopicHubCatalog(),
   ]);
 
   // Static & primary hub pages
   const staticRoutes = [
     { url: `${SITE_URL}`, lastModified: new Date(), changeFrequency: 'daily', priority: 1.0 },
     { url: `${SITE_URL}/questions`, lastModified: new Date(), changeFrequency: 'daily', priority: 0.9 },
+    { url: `${SITE_URL}/topics`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.9 },
     { url: `${SITE_URL}/test`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.9 },
     { url: `${SITE_URL}/articles`, lastModified: new Date(), changeFrequency: 'daily', priority: 0.9 },
     { url: `${SITE_URL}/resources`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.85 },
@@ -108,8 +111,16 @@ export default async function sitemap() {
     }
   });
 
+  const topicHubRoutes = topicCatalog.map((item) => ({
+    url: `${SITE_URL}/topics/${encodeURIComponent(item.subjectSlug)}/${encodeURIComponent(item.topicSlug)}`,
+    lastModified: new Date(),
+    changeFrequency: 'weekly',
+    priority: 0.85,
+  }));
+
   return [
     ...staticRoutes,
+    ...topicHubRoutes,
     ...questionHubRoutes,
     ...testHubRoutes,
     ...postRoutes,
