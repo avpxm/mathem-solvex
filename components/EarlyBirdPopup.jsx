@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/set-state-in-effect */
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
@@ -16,20 +15,34 @@ export default function EarlyBirdPopup() {
 
   useEffect(() => {
     setMounted(true);
-    const hasClosed = sessionStorage.getItem(STORAGE_KEY_CLOSED);
-    if (!hasClosed) {
-      const t = setTimeout(() => setIsOpen(true), 600);
-      return () => clearTimeout(t);
+    try {
+      if (sessionStorage.getItem(STORAGE_KEY_CLOSED)) return;
+      if (/bot|crawler|spider|google|bing|lighthouse|headless/i.test(navigator.userAgent)) return;
+    } catch {
+      return;
     }
-  }, []);
 
-  useEffect(() => {
-    if (!mounted) return;
-    document.body.style.overflow = isOpen ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
+    const openPopup = () => {
+      setIsOpen(true);
+      cleanup();
     };
-  }, [isOpen, mounted]);
+
+    const onScroll = () => {
+      if (window.scrollY > 240) openPopup();
+    };
+
+    const timer = setTimeout(openPopup, 8000);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("pointerdown", openPopup, { once: true, passive: true });
+
+    function cleanup() {
+      clearTimeout(timer);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("pointerdown", openPopup);
+    }
+
+    return cleanup;
+  }, []);
 
   const handleClose = useCallback(() => {
     setIsOpen(false);
