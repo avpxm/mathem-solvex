@@ -644,12 +644,122 @@
 
 .instructionsContent {
   background: #fff;
-  padding: 3rem;
+  padding: 2.5rem;
   border-radius: 28px;
-  max-width: 800px;
+  max-width: 820px;
   width: 100%;
+  margin: auto;
   box-shadow: 0 30px 60px -12px rgba(0,0,0,0.1);
   text-align: center;
+}
+
+.presetLauncher {
+  margin-bottom: 1.5rem;
+}
+
+.presetLabel {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 10px;
+}
+
+.presetPills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.presetPill {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.presetPill:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.presetPillActive {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.presetPillActive:hover {
+  color: #fff;
+}
+
+.resumeBanner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  margin-bottom: 1.5rem;
+  border-radius: 16px;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  text-align: left;
+}
+
+.resumeText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.resumeText strong {
+  color: #9a3412;
+  font-size: 0.95rem;
+}
+
+.resumeText span {
+  color: #c2410c;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.resumeActions {
+  display: flex;
+  gap: 8px;
+}
+
+.resumeBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.discardBtn {
+  background: #fff;
+  color: #64748b;
+  border: 1px solid #cbd5e1;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
 }
 
 .instructionsContent h2 {
@@ -784,10 +894,11 @@
 
 .resultsCard {
   background: #fff;
-  padding: 3rem;
+  padding: 2.5rem;
   border-radius: 32px;
   width: 100%;
-  max-width: 600px;
+  max-width: 720px;
+  margin: auto;
   text-align: center;
   box-shadow: 0 40px 100px -20px rgba(0,0,0,0.1);
 }
@@ -822,9 +933,53 @@
 
 .resultStatsGrid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 14px;
-  margin-bottom: 2rem;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 1.5rem;
+}
+
+.sectionAnalytics {
+  margin: 1.5rem 0;
+  text-align: left;
+}
+
+.sectionAnalytics h3 {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #1e293b;
+  margin-bottom: 10px;
+}
+
+.sectionTableWrap {
+  overflow-x: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+}
+
+.sectionTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.sectionTable th,
+.sectionTable td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.sectionTable th {
+  background: #f8fafc;
+  color: #64748b;
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+}
+
+.sectionTable tr:last-child td {
+  border-bottom: none;
 }
 
 .resStat {

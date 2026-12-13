@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { 
   Check, X, ChevronLeft, ChevronRight, 
-  Clock, Save, Award, EyeOff, Flag, Menu, LogOut, LayoutGrid
+  Clock, Award, Flag, LogOut, LayoutGrid, Bookmark, RotateCcw
 } from 'lucide-react';
 import api from "@/api";
 import MathPreview from '@/components/MathPreview';
@@ -12,7 +12,12 @@ import SmartImage from '@/components/SmartImage';
 import useMathJax from '@/hooks/useMathJax';
 import styles from "./TestEnvironmentPage.module.css";
 import * as gtag from '@/lib/gtag';
-import { recordBatchAttempts } from '@/lib/studyProgress';
+import {
+  getStudyProgress,
+  recordBatchAttempts,
+  subscribeStudyProgress,
+  toggleQuestionBookmark,
+} from '@/lib/studyProgress';
 
 // Dynamically import ReactPlayer to prevent hydration issues
 const ReactPlayer = dynamic(() => import('react-player'), { ssr: false });
@@ -37,17 +42,75 @@ const SECTION_ORDER = {
 
 const EXAM_CONFIGS = {
   'NIMCET': {
+    label: 'NIMCET',
     time: 120, // minutes
     marking: 'special',
+    correct: 12,
+    incorrect: -3,
     sections: ['MATHEMATICS', 'ANALYTICAL ABILITY & LOGICAL REASONING', 'COMPUTER AWARENESS', 'GENERAL ENGLISH']
   },
   'CUET PG': {
+    label: 'CUET PG',
     time: 75,
     marking: 'standard',
     correct: 4,
     incorrect: -1
+  },
+  'JAMIA': {
+    label: 'JAMIA',
+    time: 90,
+    marking: 'standard',
+    correct: 1,
+    incorrect: -0.25
+  },
+  'MAH-CET': {
+    label: 'MAH-CET',
+    time: 90,
+    marking: 'standard',
+    correct: 2,
+    incorrect: 0
+  },
+  'AMU': {
+    label: 'AMU',
+    time: 120,
+    marking: 'standard',
+    correct: 1,
+    incorrect: -0.25
+  },
+  'VITMEE': {
+    label: 'VITMEE',
+    time: 120,
+    marking: 'standard',
+    correct: 1,
+    incorrect: 0
   }
 };
+
+const QUICK_EXAM_PRESETS = ['NIMCET', 'CUET PG', 'JAMIA', 'MAH-CET', 'AMU', 'VITMEE'];
+
+const resolveExamConfig = ({ examName, year, topic, idsParam, questionCount }) => {
+  const key = (examName || '').toUpperCase();
+  const base = EXAM_CONFIGS[key] || EXAM_CONFIGS['NIMCET'];
+  if (idsParam && !year) {
+    return { time: Math.max(15, (questionCount || 10) * 2), marking: 'standard', correct: 4, incorrect: -1 };
+  }
+  if (!year && topic) {
+    return { time: 60, marking: 'standard', correct: 1, incorrect: 0 };
+  }
+  return base;
+};
+
+const getQuestionPoints = (q, examName, config) => {
+  if ((examName || '').toUpperCase() === 'NIMCET' && config?.marking === 'special') {
+    const sub = (q?.subject || '').toUpperCase();
+    if (sub.includes('MATH')) return { pos: 12, neg: -3 };
+    if (sub.includes('ENGLISH')) return { pos: 4, neg: -1 };
+    return { pos: 6, neg: -1.5 };
+  }
+  return { pos: config?.correct ?? 1, neg: config?.incorrect ?? 0 };
+};
+
+const SESSION_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
 const TestEnvironmentPage = () => {
   const searchParams = useSearchParams();
@@ -67,15 +130,44 @@ const TestEnvironmentPage = () => {
   const [isTestStarted, setIsTestStarted] = useState(false);
   const [isTestSubmitted, setIsTestSubmitted] = useState(false);
   const [isReviewMode, setIsReviewMode] = useState(false);
+  const [reviewWrongOnly, setReviewWrongOnly] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState({});
   const [timeLeft, setTimeLeft] = useState(0);
+  const [questionTimes, setQuestionTimes] = useState({});
+  const [savedSession, setSavedSession] = useState(null);
+  const [bookmarkedIds, setBookmarkedIds] = useState([]);
   const [isQuestionRevealed, setIsQuestionRevealed] = useState(false);
   const [status, setStatus] = useState({});
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [showExitConfirm, setShowExitConfirm] = useState(false);
   const [fullQuestions, setFullQuestions] = useState({});
   const [loadingFullQuestions, setLoadingFullQuestions] = useState({});
+
+  const sessionStorageKey = useMemo(
+    () =>
+      `maarula_test_session_v1:${examName}|${subject}|${topic}|${year}|${page}|${limit}|${titleQuery}|${idsParam}`,
+    [examName, subject, topic, year, page, limit, titleQuery, idsParam]
+  );
+
+  const activeConfig = useMemo(
+    () =>
+      resolveExamConfig({
+        examName,
+        year,
+        topic,
+        idsParam,
+        questionCount: questions.length,
+      }),
+    [examName, year, topic, idsParam, questions.length]
+  );
+
+  // Keep bookmark indicator synced with localStorage
+  useEffect(() => {
+    const sync = () => setBookmarkedIds(getStudyProgress().bookmarks);
+    sync();
+    return subscribeStudyProgress(sync);
+  }, []);
 
   // Fetch Questions
   useEffect(() => {
@@ -109,14 +201,40 @@ const TestEnvironmentPage = () => {
         });
         setStatus(initialStatus);
         
-        let config = EXAM_CONFIGS[(examName || '').toUpperCase()] || EXAM_CONFIGS['NIMCET'];
-        if (idsParam && !year) {
-          config = { time: Math.max(15, data.length * 2), correct: 4, incorrect: -1 };
-        } else if (!year && topic) {
-          // Defaults for topic tests
-          config = { time: 60, correct: 1, incorrect: 0 };
+        const config = resolveExamConfig({
+          examName,
+          year,
+          topic,
+          idsParam,
+          questionCount: data.length,
+        });
+        const initialDuration = config.time * 60;
+        setTimeLeft(initialDuration);
+
+        // Check for saved in-progress attempt matching this test
+        if (typeof window !== 'undefined' && data.length > 0) {
+          try {
+            const rawSaved = window.localStorage.getItem(sessionStorageKey);
+            if (rawSaved) {
+              const parsed = JSON.parse(rawSaved);
+              const fresh = parsed?.updatedAt && Date.now() - parsed.updatedAt < SESSION_MAX_AGE_MS;
+              const matchesPaper =
+                Array.isArray(parsed?.questionIds) &&
+                parsed.questionIds.length === data.length &&
+                parsed.questionIds[0] === String(data[0]?._id || '');
+              const hasProgress =
+                Object.keys(parsed?.answers || {}).length > 0 ||
+                (typeof parsed?.timeLeft === 'number' && parsed.timeLeft < initialDuration - 5);
+              if (fresh && matchesPaper && hasProgress) {
+                setSavedSession(parsed);
+              } else {
+                window.localStorage.removeItem(sessionStorageKey);
+              }
+            }
+          } catch {
+            // ignore corrupted storage
+          }
         }
-        setTimeLeft(config.time * 60);
       } catch (err) {
         console.error("Failed to fetch questions", err);
       } finally {
@@ -124,7 +242,39 @@ const TestEnvironmentPage = () => {
       }
     };
     fetchQuestions();
-  }, [examName, subject, topic, page, limit, year, titleQuery, idsParam]);
+  }, [examName, subject, topic, page, limit, year, titleQuery, idsParam, sessionStorageKey]);
+
+  // Auto-save active test session & track per-question time
+  useEffect(() => {
+    if (!isTestStarted || isTestSubmitted || isReviewMode || questions.length === 0) return;
+    if (typeof window === 'undefined') return;
+    try {
+      window.localStorage.setItem(
+        sessionStorageKey,
+        JSON.stringify({
+          answers,
+          status,
+          timeLeft,
+          currentIndex,
+          questionTimes,
+          questionIds: questions.map((q) => String(q._id || '')),
+          updatedAt: Date.now(),
+        })
+      );
+    } catch {
+      // ignore quota error
+    }
+  }, [isTestStarted, isTestSubmitted, isReviewMode, questions, answers, status, timeLeft, currentIndex, questionTimes, sessionStorageKey]);
+
+  // Clear saved session once test is submitted
+  useEffect(() => {
+    if (!isTestSubmitted || typeof window === 'undefined') return;
+    try {
+      window.localStorage.removeItem(sessionStorageKey);
+    } catch {
+      // ignore
+    }
+  }, [isTestSubmitted, sessionStorageKey]);
 
   // Reveal questions after a short delay to allow MathJax to typeset
   useEffect(() => {
@@ -136,14 +286,18 @@ const TestEnvironmentPage = () => {
     }
   }, [loading, questions, currentIndex]);
 
-  // Timer logic
+  // Timer logic & per-question time counter
   useEffect(() => {
     if (!isTestStarted || isTestSubmitted || isReviewMode || timeLeft <= 0) return;
     const interval = setInterval(() => {
       setTimeLeft((prev) => (prev <= 1 ? 0 : prev - 1));
+      setQuestionTimes((prev) => ({
+        ...prev,
+        [currentIndex]: (prev[currentIndex] || 0) + 1,
+      }));
     }, 1000);
     return () => clearInterval(interval);
-  }, [isTestStarted, isTestSubmitted, isReviewMode, timeLeft]);
+  }, [isTestStarted, isTestSubmitted, isReviewMode, timeLeft, currentIndex]);
 
   useEffect(() => {
     if (isTestStarted && !isTestSubmitted && !isReviewMode && timeLeft === 0 && questions.length > 0) {
@@ -152,6 +306,14 @@ const TestEnvironmentPage = () => {
   }, [isTestStarted, isTestSubmitted, isReviewMode, timeLeft, questions.length, submitTest]);
 
   const startTest = () => {
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage.removeItem(sessionStorageKey);
+      } catch {
+        // ignore
+      }
+    }
+    setSavedSession(null);
     setIsTestStarted(true);
     setStatus(prev => ({ ...prev, [0]: 'visited' }));
     
@@ -163,6 +325,28 @@ const TestEnvironmentPage = () => {
       year: year,
       total_questions: questions.length
     });
+  };
+
+  const resumeSavedTest = () => {
+    if (!savedSession) return;
+    setAnswers(savedSession.answers || {});
+    setStatus(savedSession.status || { 0: 'visited' });
+    setTimeLeft(typeof savedSession.timeLeft === 'number' ? savedSession.timeLeft : activeConfig.time * 60);
+    setCurrentIndex(savedSession.currentIndex || 0);
+    setQuestionTimes(savedSession.questionTimes || {});
+    setSavedSession(null);
+    setIsTestStarted(true);
+  };
+
+  const discardSavedTest = () => {
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage.removeItem(sessionStorageKey);
+      } catch {
+        // ignore
+      }
+    }
+    setSavedSession(null);
   };
 
   const submitTest = useCallback(() => {
@@ -233,14 +417,38 @@ const TestEnvironmentPage = () => {
     if (window.innerWidth < 1024) setIsSidebarOpen(false);
   };
 
+  const wrongIndices = useMemo(() => {
+    if (!isTestSubmitted) return [];
+    const list = [];
+    questions.forEach((q, idx) => {
+      const userAns = answers[idx];
+      if (userAns === undefined) return;
+      const correctIdx = Array.isArray(q.options) ? q.options.findIndex((opt) => opt?.isCorrect) : -1;
+      const correctAns = correctIdx >= 0 ? correctIdx : q.correctOption;
+      if (userAns !== correctAns) list.push(idx);
+    });
+    return list;
+  }, [isTestSubmitted, questions, answers]);
+
+  const activeNavList = useMemo(() => {
+    if (isReviewMode && reviewWrongOnly && wrongIndices.length > 0) return wrongIndices;
+    return questions.map((_, idx) => idx);
+  }, [isReviewMode, reviewWrongOnly, wrongIndices, questions]);
+
+  const activeNavPos = activeNavList.indexOf(currentIndex);
+
   const nextQuestion = () => {
-    if (currentIndex < questions.length - 1) {
+    if (activeNavPos >= 0 && activeNavPos < activeNavList.length - 1) {
+      goToQuestion(activeNavList[activeNavPos + 1]);
+    } else if (currentIndex < questions.length - 1 && !(isReviewMode && reviewWrongOnly)) {
       goToQuestion(currentIndex + 1);
     }
   };
 
   const prevQuestion = () => {
-    if (currentIndex > 0) {
+    if (activeNavPos > 0) {
+      goToQuestion(activeNavList[activeNavPos - 1]);
+    } else if (currentIndex > 0 && !(isReviewMode && reviewWrongOnly)) {
       goToQuestion(currentIndex - 1);
     }
   };
@@ -253,9 +461,20 @@ const TestEnvironmentPage = () => {
     setStatus(prev => ({ ...prev, [index]: 'visited' }));
   };
 
-  const startReviewMode = () => {
+  const startReviewMode = (wrongOnly = false) => {
+    setReviewWrongOnly(Boolean(wrongOnly));
+    if (wrongOnly) {
+      const firstWrongIdx = questions.findIndex((q, idx) => {
+        const userAns = answers[idx];
+        const correctIdx = Array.isArray(q.options) ? q.options.findIndex((opt) => opt?.isCorrect) : -1;
+        const correctAns = correctIdx >= 0 ? correctIdx : q.correctOption;
+        return userAns !== undefined && userAns !== correctAns;
+      });
+      setCurrentIndex(firstWrongIdx >= 0 ? firstWrongIdx : 0);
+    } else {
+      setCurrentIndex(0);
+    }
     setIsReviewMode(true);
-    setCurrentIndex(0);
     window.scrollTo(0, 0);
   };
 
@@ -293,15 +512,39 @@ const TestEnvironmentPage = () => {
     return counts;
   }, [status]);
 
-  // Score Calculation
+  // Score & Section-Wise Analytics Calculation
   const results = useMemo(() => {
     if (!isTestSubmitted) return null;
     let score = 0;
     let correct = 0;
     let incorrect = 0;
     let unattempted = 0;
+    let totalTimeSpent = 0;
+    const sectionMap = {};
 
     questions.forEach((q, idx) => {
+      const sectionName = (q.subject || 'General').trim();
+      if (!sectionMap[sectionName]) {
+        sectionMap[sectionName] = {
+          subject: sectionName,
+          total: 0,
+          correct: 0,
+          incorrect: 0,
+          unattempted: 0,
+          score: 0,
+          maxScore: 0,
+          timeSpent: 0,
+        };
+      }
+      const sec = sectionMap[sectionName];
+      const { pos, neg } = getQuestionPoints(q, examName, activeConfig);
+      const qTime = questionTimes[idx] || 0;
+
+      sec.total += 1;
+      sec.maxScore += pos;
+      sec.timeSpent += qTime;
+      totalTimeSpent += qTime;
+
       const userAns = answers[idx];
       const correctOptionIdx = Array.isArray(q.options)
         ? q.options.findIndex((opt) => opt?.isCorrect)
@@ -310,45 +553,45 @@ const TestEnvironmentPage = () => {
       
       if (userAns === undefined) {
         unattempted++;
+        sec.unattempted += 1;
       } else if (userAns === correctAns) {
         correct++;
-        if ((examName || '').toUpperCase() === 'NIMCET') {
-          const sub = (q.subject || '').toUpperCase();
-          if (sub.includes('MATH')) score += 12;
-          else if (sub.includes('ENGLISH')) score += 4;
-          else score += 6;
-        } else {
-          score += (EXAM_CONFIGS[(examName || '').toUpperCase()]?.correct || 1);
-        }
+        score += pos;
+        sec.correct += 1;
+        sec.score += pos;
       } else {
         incorrect++;
-        if ((examName || '').toUpperCase() === 'NIMCET') {
-          const sub = (q.subject || '').toUpperCase();
-          if (sub.includes('MATH')) score -= 3;
-          else if (sub.includes('ENGLISH')) score -= 1;
-          else score -= 1.5;
-        } else {
-          score += (EXAM_CONFIGS[(examName || '').toUpperCase()]?.incorrect || 0);
-        }
+        score += neg;
+        sec.incorrect += 1;
+        sec.score += neg;
       }
     });
 
-    return { score, correct, incorrect, unattempted, total: questions.length };
-  }, [isTestSubmitted, questions, answers, examName]);
+    const sections = Object.values(sectionMap).sort(
+      (a, b) => (SECTION_ORDER[a.subject.toUpperCase()] || 99) - (SECTION_ORDER[b.subject.toUpperCase()] || 99)
+    );
+    const attemptedCount = correct + incorrect;
+    const avgTimePerAttempt = attemptedCount > 0 ? Math.round(totalTimeSpent / attemptedCount) : 0;
+
+    return {
+      score,
+      correct,
+      incorrect,
+      unattempted,
+      total: questions.length,
+      totalTimeSpent,
+      avgTimePerAttempt,
+      sections,
+    };
+  }, [isTestSubmitted, questions, answers, examName, activeConfig, questionTimes]);
 
   const maxMarkString = useMemo(() => {
-     if ((examName || '').toUpperCase() === 'NIMCET') {
-        return questions.reduce((acc, q) => {
-          const sub = (q.subject || '').toUpperCase();
-          if (sub.includes('MATH')) return acc + 12;
-          if (sub.includes('ENGLISH')) return acc + 4;
-          return acc + 6;
-        }, 0).toString();
-     }
-     let config = EXAM_CONFIGS[(examName || '').toUpperCase()];
-     if (!config) config = { correct: 1 };
-     return (questions.length * config.correct).toString();
-  }, [examName, questions]);
+    const totalMax = questions.reduce(
+      (acc, q) => acc + getQuestionPoints(q, examName, activeConfig).pos,
+      0
+    );
+    return totalMax.toString();
+  }, [examName, questions, activeConfig]);
 
   if (loading) {
     return (
@@ -438,9 +681,18 @@ const TestEnvironmentPage = () => {
             </>
           )}
           {isReviewMode && (
-             <button className={styles.menuBtn} onClick={() => setIsSidebarOpen(!isSidebarOpen)} aria-label="Question palette">
+            <>
+              <button
+                type="button"
+                className={styles.actionBtn}
+                onClick={() => setIsReviewMode(false)}
+              >
+                Summary
+              </button>
+              <button className={styles.menuBtn} onClick={() => setIsSidebarOpen(!isSidebarOpen)} aria-label="Question palette">
                 <LayoutGrid size={20} />
-             </button>
+              </button>
+            </>
           )}
         </div>
       </header>
@@ -449,10 +701,51 @@ const TestEnvironmentPage = () => {
         <div className={styles.instructionsOverlay}>
           <div className={styles.instructionsContent}>
             <h2>Exam Instructions</h2>
+
+            {!idsParam && !topic && !year && (
+              <div className={styles.presetLauncher}>
+                <span className={styles.presetLabel}>Switch Exam Pattern:</span>
+                <div className={styles.presetPills}>
+                  {QUICK_EXAM_PRESETS.map((preset) => {
+                    const active = (examName || 'NIMCET').toUpperCase() === preset;
+                    return (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => router.push(`/test?exam=${encodeURIComponent(preset)}`)}
+                        className={`${styles.presetPill} ${active ? styles.presetPillActive : ''}`}
+                      >
+                        {preset}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {savedSession && (
+              <div className={styles.resumeBanner} role="region" aria-label="Resume saved test">
+                <div className={styles.resumeText}>
+                  <strong>Unfinished attempt saved</strong>
+                  <span>
+                    Answered {Object.keys(savedSession.answers || {}).length} / {questions.length} · {formatTime(savedSession.timeLeft || 0)} left
+                  </span>
+                </div>
+                <div className={styles.resumeActions}>
+                  <button type="button" onClick={resumeSavedTest} className={styles.resumeBtn}>
+                    <RotateCcw size={15} /> Resume Test
+                  </button>
+                  <button type="button" onClick={discardSavedTest} className={styles.discardBtn}>
+                    Discard
+                  </button>
+                </div>
+              </div>
+            )}
+
             <div className={styles.statsRow}>
               <div className={styles.infoCard}>
                 <span>Duration</span>
-                <span>{EXAM_CONFIGS[(examName || '').toUpperCase()]?.time || 60} Min</span>
+                <span>{activeConfig.time} Min</span>
               </div>
               <div className={styles.infoCard}>
                 <span>Total Questions</span>
@@ -467,10 +760,10 @@ const TestEnvironmentPage = () => {
             <div className={styles.markingBox}>
                <h3>General Instructions & Marking Scheme</h3>
                <ul>
-                 <li>The clock will be set at the server. The countdown timer will help you manage your time.</li>
-                 <li>When the timer reaches zero, the examination will end by itself.</li>
+                 <li>Progress is auto-saved locally so accidental refreshes won&apos;t lose your attempt.</li>
+                 <li>When the timer reaches zero, the examination will end automatically.</li>
                  <li>The Question Palette shows the status of each question using different colors.</li>
-                 {((examName || '').toUpperCase() === 'NIMCET') ? (
+                 {((examName || '').toUpperCase() === 'NIMCET' && activeConfig.marking === 'special') ? (
                    <>
                     <li><strong>Mathematics:</strong> +12 / -3</li>
                     <li><strong>Analytical Ability:</strong> +6 / -1.5</li>
@@ -478,13 +771,15 @@ const TestEnvironmentPage = () => {
                     <li><strong>General English:</strong> +4 / -1</li>
                    </>
                  ) : (
-                   <li><strong>Marking:</strong> +{EXAM_CONFIGS[(examName || '').toUpperCase()]?.correct || 1} / {EXAM_CONFIGS[(examName || '').toUpperCase()]?.incorrect || 0}</li>
+                   <li><strong>Marking:</strong> +{activeConfig.correct} / {activeConfig.incorrect}</li>
                  )}
                </ul>
             </div>
 
             <div className={styles.instructionsBtnRow}>
-              <button className={styles.startBtn} onClick={startTest}>Start Examination</button>
+              <button className={styles.startBtn} onClick={startTest}>
+                {savedSession ? 'Start Fresh Attempt' : 'Start Examination'}
+              </button>
               <button className={styles.backBtn} onClick={() => router.back()}>← Go Back</button>
             </div>
           </div>
@@ -520,11 +815,63 @@ const TestEnvironmentPage = () => {
                     : 0}%
                 </span>
               </div>
+              <div className={styles.resStat}>
+                <span className={styles.statLabel}>Total Time</span>
+                <span className={styles.statValue}>{formatTime(results.totalTimeSpent)}</span>
+              </div>
+              <div className={styles.resStat}>
+                <span className={styles.statLabel}>Avg / Question</span>
+                <span className={styles.statValue}>{results.avgTimePerAttempt}s</span>
+              </div>
             </div>
 
+            {results.sections.length > 0 && (
+              <div className={styles.sectionAnalytics}>
+                <h3>Section-Wise Breakdown</h3>
+                <div className={styles.sectionTableWrap}>
+                  <table className={styles.sectionTable}>
+                    <thead>
+                      <tr>
+                        <th>Section</th>
+                        <th>Right / Wrong</th>
+                        <th>Accuracy</th>
+                        <th>Score</th>
+                        <th>Time</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {results.sections.map((sec) => {
+                        const att = sec.correct + sec.incorrect;
+                        const acc = att > 0 ? Math.round((sec.correct / att) * 100) : 0;
+                        return (
+                          <tr key={sec.subject}>
+                            <td>{sec.subject}</td>
+                            <td>
+                              <span className={styles.correctText}>{sec.correct}</span> /{' '}
+                              <span className={styles.incorrectText}>{sec.incorrect}</span>
+                            </td>
+                            <td>{acc}%</td>
+                            <td>
+                              <strong>{sec.score}</strong> / {sec.maxScore}
+                            </td>
+                            <td>{formatTime(sec.timeSpent)}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
             <div className={styles.resultsActions}>
-              <button className={styles.primaryBtn} onClick={startReviewMode} style={{background: '#1e293b'}}>Review Answers & Solutions</button>
-              <button className={styles.secondaryBtn} onClick={() => router.back()}>Exit to Resources</button>
+              <button className={styles.primaryBtn} onClick={() => startReviewMode(false)} style={{background: '#1e293b'}}>Review All Solutions</button>
+              {results.incorrect > 0 && (
+                <button className={styles.primaryBtn} onClick={() => startReviewMode(true)}>
+                  Review Mistakes ({results.incorrect})
+                </button>
+              )}
+              <button className={styles.secondaryBtn} onClick={() => router.back()}>Exit</button>
             </div>
           </div>
         </div>
@@ -538,12 +885,38 @@ const TestEnvironmentPage = () => {
                    {isReviewMode ? `Reviewing Q ${currentIndex + 1} / ${questions.length}` : `Q ${currentIndex + 1} / ${questions.length}`}
                 </span>
                 <div className={styles.qActions}>
+                  {questions[currentIndex]?._id && (
+                    <button
+                      type="button"
+                      className={`${styles.actionBtn} ${
+                        bookmarkedIds.includes(String(questions[currentIndex]._id)) ? styles.actionActive : ''
+                      }`}
+                      onClick={() => toggleQuestionBookmark(questions[currentIndex]._id)}
+                    >
+                      <Bookmark
+                        size={14}
+                        fill={bookmarkedIds.includes(String(questions[currentIndex]._id)) ? 'currentColor' : 'none'}
+                      />
+                      <span className={styles.actionBtnText}>
+                        {bookmarkedIds.includes(String(questions[currentIndex]._id)) ? 'Saved' : 'Bookmark'}
+                      </span>
+                    </button>
+                  )}
                   {!isReviewMode && (
                     <button 
                       className={`${styles.actionBtn} ${status[currentIndex] === 'marked' ? styles.actionActive : ''}`}
                       onClick={() => toggleMarkForReview(currentIndex)}
                     >
                       <Flag size={14} /> <span className={styles.actionBtnText}>Mark</span>
+                    </button>
+                  )}
+                  {isReviewMode && (
+                    <button
+                      type="button"
+                      className={`${styles.actionBtn} ${reviewWrongOnly ? styles.actionActive : ''}`}
+                      onClick={() => setReviewWrongOnly((prev) => !prev)}
+                    >
+                      <span>{reviewWrongOnly ? 'Mistakes Filter: On' : 'All Questions'}</span>
                     </button>
                   )}
                 </div>
@@ -639,7 +1012,7 @@ const TestEnvironmentPage = () => {
                 <button 
                   className={styles.navBtn} 
                   onClick={prevQuestion} 
-                  disabled={currentIndex === 0}
+                  disabled={activeNavPos <= 0}
                 >
                   <ChevronLeft size={18} /> <span className={styles.navBtnLabel}>Prev</span>
                 </button>
@@ -651,7 +1024,11 @@ const TestEnvironmentPage = () => {
                 {!isReviewMode && currentIndex === questions.length - 1 ? (
                   <button className={styles.submitBtnInline} onClick={submitTest}>Submit</button>
                 ) : (
-                  <button className={styles.navBtnPrimary} onClick={nextQuestion} disabled={currentIndex === questions.length - 1}>
+                  <button
+                    className={styles.navBtnPrimary}
+                    onClick={nextQuestion}
+                    disabled={activeNavPos === -1 || activeNavPos >= activeNavList.length - 1}
+                  >
                     <span className={styles.navBtnLabel}>Next</span> <ChevronRight size={18} />
                   </button>
                 )}
@@ -673,26 +1050,32 @@ const TestEnvironmentPage = () => {
                </div>
 
                <div className={styles.paletteScroll}>
-                  {sortedSubjects.map(sub => (
-                    <div key={sub} className={styles.paletteSection}>
-                      <h4>{sub}</h4>
-                      <div className={styles.paletteGrid}>
-                        {groupedQuestions[sub].map(q => {
-                          const idx = q.originalIndex;
-                          const qStatus = status[idx];
-                          return (
-                            <button
-                              key={idx}
-                              onClick={() => goToQuestion(idx)}
-                              className={`${styles.pCell} ${styles[`status-${qStatus}`]} ${currentIndex === idx ? styles.currentPCell : ''}`}
-                            >
-                              {idx + 1}
-                            </button>
-                          );
-                        })}
+                  {sortedSubjects.map(sub => {
+                    const visibleInSub = groupedQuestions[sub].filter(
+                      (q) => !(isReviewMode && reviewWrongOnly && !wrongIndices.includes(q.originalIndex))
+                    );
+                    if (visibleInSub.length === 0) return null;
+                    return (
+                      <div key={sub} className={styles.paletteSection}>
+                        <h4>{sub}</h4>
+                        <div className={styles.paletteGrid}>
+                          {visibleInSub.map(q => {
+                            const idx = q.originalIndex;
+                            const qStatus = status[idx];
+                            return (
+                              <button
+                                key={idx}
+                                onClick={() => goToQuestion(idx)}
+                                className={`${styles.pCell} ${styles[`status-${qStatus}`]} ${currentIndex === idx ? styles.currentPCell : ''}`}
+                              >
+                                {idx + 1}
+                              </button>
+                            );
+                          })}
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                </div>
 
                <div className={styles.legend}>
