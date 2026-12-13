@@ -300,6 +300,17 @@ const TestEnvironmentPage = () => {
     return () => clearInterval(interval);
   }, [isTestStarted, isTestSubmitted, isReviewMode, timeLeft, currentIndex]);
 
+  const submitTest = useCallback(() => {
+    setIsTestSubmitted(true);
+    setIsSidebarOpen(false);
+
+    // Track Test Submit (scores tracked separately after results computed)
+    gtag.event('test_submit', {
+      exam_name: examName,
+      total_questions: questions.length,
+    });
+  }, [examName, questions.length]);
+
   useEffect(() => {
     if (isTestStarted && !isTestSubmitted && !isReviewMode && timeLeft === 0 && questions.length > 0) {
       submitTest();
@@ -349,17 +360,6 @@ const TestEnvironmentPage = () => {
     }
     setSavedSession(null);
   };
-
-  const submitTest = useCallback(() => {
-    setIsTestSubmitted(true);
-    setIsSidebarOpen(false);
-
-    // Track Test Submit (scores tracked separately after results computed)
-    gtag.event('test_submit', {
-      exam_name: examName,
-      total_questions: questions.length,
-    });
-  }, [examName, questions.length]);
 
   // Record attempted mock-test answers into local study progress (Solved / My Mistakes)
   useEffect(() => {
