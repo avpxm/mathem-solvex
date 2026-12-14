@@ -5,7 +5,7 @@ import Image from "next/image";
 import { FaGooglePlay } from "react-icons/fa";
 import styles from "./EarlyBirdPopup.module.css";
 
-const STORAGE_KEY_CLOSED = "diwalisale_closed";
+const STORAGE_KEY_CLOSED = "newyearsale_2027_closed";
 const CTA_URL = "https://maarulaclasses.classx.co.in/new-courses";
 const APP_URL = "https://play.google.com/store/apps/details?id=com.maarula.classes";
 
@@ -66,7 +66,7 @@ export default function EarlyBirdPopup() {
       onClick={handleOverlayClick}
       role="dialog"
       aria-modal="true"
-      aria-label="Diwali Mega Sale Popup"
+      aria-label="New Year 2027 Sale Popup"
     >
       <div className={styles.modal}>
         {/* Close Button */}
@@ -86,11 +86,11 @@ export default function EarlyBirdPopup() {
             rel="noopener noreferrer"
             onClick={handleClose}
             className={styles.imageLink}
-            title="Explore Maarula Classes Diwali Sale"
+            title="Explore Maarula Classes New Year 2027 Offer"
           >
             <Image
-              src="/images/diwali sale.webp"
-              alt="Maarula Classes Diwali Sale - Discounts on All MCA Exam Batches & Test Series"
+              src="/images/newyear.jpeg"
+              alt="Maarula Classes New Year 2027 Offer - Flat 60% Discount on NIMCET & CUET-PG Batches"
               width={1280}
               height={720}
               className={styles.heroImage}
@@ -102,9 +102,9 @@ export default function EarlyBirdPopup() {
         {/* Content below image */}
         <div className={styles.content}>
           <div className={styles.saleHeader}>
-            <h3 className={styles.saleTitle}>🪔 Diwali Mega Sale is LIVE!</h3>
+            <h3 className={styles.saleTitle}>🎉 New Year 2027 Offer — Flat 60% OFF!</h3>
             <p className={styles.saleDescription}>
-              Huge festive discounts across <strong>All MCA Entrance Batches &amp; Test Series</strong> — NIMCET, CUET-PG, IGDTUW, Jamia, MAH-CET &amp; more.
+              Different year, same dream — NIT! Get <strong>Flat 60% Discount</strong> across all MCA Entrance Batches &amp; Test Series — NIMCET, CUET-PG, IGDTUW, Jamia, MAH-CET &amp; more.
             </p>
           </div>
 
@@ -147,7 +147,7 @@ export default function EarlyBirdPopup() {
 
           {/* Offer note */}
           <p className={styles.offerNote}>
-            ⏳ Limited period festive offer. Valid for new admissions.
+            ⏳ Limited period New Year offer. Valid on new admissions.
           </p>
         </div>
       </div>
