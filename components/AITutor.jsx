@@ -5,6 +5,7 @@ import { Send, X, Bot, Sparkles, Link as LinkIcon } from 'lucide-react';
 import { renderMarkdownAndMath } from '@/utils/renderMathSSR';
 import MathPreview from './MathPreview';
 import api from "@/api";
+import { API_BASE } from "@/lib/config";
 
 import styles from './AITutor.module.css';
 
@@ -19,8 +20,6 @@ const BASE_QUICK_PROMPTS = [
     'Key formula used',
     'Why are other options wrong?',
 ];
-
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3001';
 
 const OUT_OF_SCOPE_RESPONSE = `Hi! I am an AI bot trained to help you with **NIMCET, CUET, and MCA entrance related questions**. \n\nYour question is out of my expertise as I have not been trained on that yet. However, I am still learning so that I can help you in a better way, so please ask me questions related to these entrance exams! I am upgrading myself to help you in all areas. \n\nIf you think this is a mistake, you can email Vivek to increase the training data and include this topic also. ✉️`;
 

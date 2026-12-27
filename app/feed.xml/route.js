@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
+import { API_BASE } from '@/lib/config';
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3001';
 const SITE_URL = 'https://question.maarula.in';
 
 export const revalidate = 3600;

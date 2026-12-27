@@ -188,11 +188,10 @@ export function renderMarkdownAndMath(markdown = '') {
     finalHtml = text;
   }
 
-  // 3. Restore the math placeholders with pre-rendered KaTeX HTML
-  mathBlocks.forEach((mathHtml, index) => {
-    finalHtml = finalHtml.replaceAll(`@@MATH_PLACEHOLDER_${index}@@`, mathHtml);
+  // 3. Restore the math placeholders in a single pass with pre-rendered KaTeX HTML
+  return finalHtml.replace(/@@MATH_PLACEHOLDER_(\d+)@@/g, (_, idx) => {
+    const index = Number(idx);
+    return index >= 0 && index < mathBlocks.length ? mathBlocks[index] : '';
   });
-
-  return finalHtml;
 }
 

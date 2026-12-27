@@ -8,8 +8,6 @@
  * so the rendered math is present in the initial HTML for crawlers.
  */
 
-import 'katex/dist/katex.min.css';
-
 /**
  * @param {object} props
  * @param {string}  props.html        - Pre-rendered HTML from renderMathSSR()

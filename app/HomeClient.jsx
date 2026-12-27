@@ -1,9 +1,8 @@
 "use client";
 
-import React, { useMemo, useEffect, useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import Link from "next/link";
 import styles from "./HomePage.module.css";
-import Image from "next/image";
 import dynamic from "next/dynamic";
 
 /* PERF: Removed unused `students` import (~28KB) — only summaryBanners is used via SuccessCarousel */
@@ -32,6 +31,9 @@ function RevealSection({ children, className = "", style = {} }) {
   const sectionRef = useRef(null);
   
   useEffect(() => {
+    const node = sectionRef.current;
+    if (!node) return;
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -41,12 +43,10 @@ function RevealSection({ children, className = "", style = {} }) {
       { threshold: 0.1 }
     );
 
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current);
-    }
+    observer.observe(node);
 
     return () => {
-      if (sectionRef.current) observer.unobserve(sectionRef.current);
+      observer.disconnect();
     };
   }, []);
 

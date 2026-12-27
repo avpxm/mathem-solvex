@@ -20,6 +20,7 @@ import ServerMathContent from '@/components/ServerMathContent';
 import QuestionInteractions from './QuestionInteractions';
 import { renderMathSSR, toPlainTextSSR } from '@/utils/renderMathSSR';
 import { toTopicSlug } from '@/lib/topicsCatalog';
+import { API_BASE } from '@/lib/config';
 import styles from './SingleQuestionPage.module.css';
 
 function formatSidebarSnippet(raw = '', maxLen = 100) {
@@ -64,7 +65,6 @@ function formatSidebarSnippet(raw = '', maxLen = 100) {
 }
 
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3001';
 const SITE_URL = 'https://question.maarula.in';
 
 /* ─────────────────────── generateStaticParams (SSG) ─────────────────────── */
@@ -237,8 +237,6 @@ function buildFAQJsonLd(q) {
   };
 }
 
-// Legacy alias — kept so any future callers still work
-function buildJsonLd(q, id) { return buildQAPageJsonLd(q, id); }
 
 /* ──────────────────────────── Page Component ─────────────────────────── */
 export default async function Page({ params, searchParams }) {

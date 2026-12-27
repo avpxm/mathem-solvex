@@ -9,7 +9,6 @@ import {
 import api from "@/api";
 import MathPreview from '@/components/MathPreview';
 import SmartImage from '@/components/SmartImage';
-import useMathJax from '@/hooks/useMathJax';
 import styles from "./TestEnvironmentPage.module.css";
 import * as gtag from '@/lib/gtag';
 import {

@@ -6,7 +6,6 @@ import dynamic from 'next/dynamic';
 import api from "@/api";
 import MathPreview from '@/components/MathPreview';
 import Breadcrumb from '@/components/Breadcrumb';
-import { reRenderMathJax } from '@/utils/mathjax';
 import styles from "./SingleQuestionPage.module.css";
 import AITutor from '@/components/AITutor';
 
@@ -117,22 +116,17 @@ export default function SingleQuestionPage() {
     setSelectedOption(idx);
     setIsSubmitted(true);
     setShowExplanation(true);
-    setTimeout(reRenderMathJax, 0);
     setTimeout(() => feedbackRef.current?.scrollIntoView({ behavior:'smooth', block:'center'}), 100);
   };
 
   const toggleExplanation = () => {
-    setShowExplanation(prev => {
-      setTimeout(reRenderMathJax, 0);
-      return !prev;
-    });
+    setShowExplanation(prev => !prev);
   };
 
   const revealAnswer = () => {
     setShowCorrect(true);
     setIsSubmitted(true);
     setShowExplanation(true);
-    setTimeout(reRenderMathJax, 0);
     setTimeout(() => feedbackRef.current?.scrollIntoView({ behavior:'smooth', block:'center'}), 100);
   };
 

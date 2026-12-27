@@ -20,7 +20,6 @@ const formatVideoURL = (url) => {
 import api from "@/api";
 import SmartImage from '@/components/SmartImage';
 import toast from 'react-hot-toast';
-import useMathJax from '@/hooks/useMathJax';
 import Breadcrumb from '@/components/Breadcrumb';
 import styles from "./SinglePostPage.module.css";
 
@@ -72,9 +71,6 @@ export default function SinglePostPage({ initialPost, initialRecentPosts, initia
   const [loading, setLoading] = useState(!initialPost);
   const [toc, setToc] = useState([]);
   const contentRef = useRef(null);
-
-  // Always fire MathJax on content change
-  useMathJax([post, recentPosts]);
 
   // Reading time (before any early returns)
   const readingTime = useMemo(() => {

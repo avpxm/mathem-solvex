@@ -1,6 +1,4 @@
-import dynamic from "next/dynamic";
-
-const HomeClient = dynamic(() => import("./HomeClient"), { ssr: true });
+import HomeClient from "./HomeClient";
 
 const SITE_URL = 'https://question.maarula.in';
 

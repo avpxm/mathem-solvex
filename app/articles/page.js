@@ -1,6 +1,5 @@
 import ClientComp from "./ArticleListPage.jsx";
-
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3001';
+import { API_BASE } from "@/lib/config";
 const SITE_URL = 'https://question.maarula.in';
 const SITE_LOGO = "https://question.maarula.in/maarulalogo.png";
 const POSTS_PER_PAGE = 13;

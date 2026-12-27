@@ -1,7 +1,7 @@
 import { getDynamicResources, getAllPdfs } from "@/utils/pdf";
 import { fetchTopicHubCatalog } from "@/lib/topicsCatalog";
+import { API_BASE } from "@/lib/config";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3001';
 const SITE_URL = 'https://question.maarula.in';
 
 export const revalidate = 86400; // 24 hours ISR sitemap cache
