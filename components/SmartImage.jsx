@@ -15,13 +15,25 @@ export default function SmartImage({
   width = 800,
   height = 450,
   fill = false,
+  loading = "lazy",
+  decoding = "async",
   ...rest
 }) {
   if (!src) return null;
   const unoptimized = shouldBypassOptimization(src);
 
   if (fill) {
-    return <Image src={src} alt={alt} fill unoptimized={unoptimized} {...rest} />;
+    return (
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        unoptimized={unoptimized}
+        loading={rest.priority ? undefined : loading}
+        decoding={decoding}
+        {...rest}
+      />
+    );
   }
 
   return (
@@ -31,6 +43,8 @@ export default function SmartImage({
       width={width}
       height={height}
       unoptimized={unoptimized}
+      loading={rest.priority ? undefined : loading}
+      decoding={decoding}
       {...rest}
     />
   );

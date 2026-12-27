@@ -47,6 +47,7 @@ const AwardCarousel = () => {
               height={350}
               sizes="250px"
               unoptimized
+              decoding="async"
               /* PERF: All award images are below-fold in a marquee — lazy load */
               loading="lazy"
             />

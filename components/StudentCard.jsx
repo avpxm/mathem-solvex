@@ -11,6 +11,9 @@ const StudentCard = ({ student }) => {
           alt={`${student.name} — ${student.exam || ''} ${student.year || ''} ${student.achievement || ''}`.trim()}
           width={320}
           height={320}
+          unoptimized
+          loading="lazy"
+          decoding="async"
           className={styles.studentImage}
         />
       </div>

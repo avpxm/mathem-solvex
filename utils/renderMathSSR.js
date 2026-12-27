@@ -10,6 +10,7 @@
 
 import katex from 'katex';
 import { marked } from 'marked';
+import { sanitizeHtml } from '@/utils/sanitizeHtml';
 
 const KATEX_OPTS_INLINE = {
   throwOnError: false,
@@ -189,9 +190,10 @@ export function renderMarkdownAndMath(markdown = '') {
   }
 
   // 3. Restore the math placeholders in a single pass with pre-rendered KaTeX HTML
-  return finalHtml.replace(/@@MATH_PLACEHOLDER_(\d+)@@/g, (_, idx) => {
+  const restored = finalHtml.replace(/@@MATH_PLACEHOLDER_(\d+)@@/g, (_, idx) => {
     const index = Number(idx);
     return index >= 0 && index < mathBlocks.length ? mathBlocks[index] : '';
   });
+  return sanitizeHtml(restored);
 }
 

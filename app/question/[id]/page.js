@@ -19,6 +19,7 @@ import Breadcrumb from '@/components/Breadcrumb';
 import ServerMathContent from '@/components/ServerMathContent';
 import QuestionInteractions from './QuestionInteractions';
 import { renderMathSSR, toPlainTextSSR } from '@/utils/renderMathSSR';
+import { sanitizeHtml } from '@/utils/sanitizeHtml';
 import { toTopicSlug } from '@/lib/topicsCatalog';
 import { API_BASE } from '@/lib/config';
 import styles from './SingleQuestionPage.module.css';
@@ -387,6 +388,7 @@ export default async function Page({ params, searchParams }) {
                 height={400}
                 unoptimized
                 loading="lazy"
+                decoding="async"
                 style={{ width: '100%', height: 'auto' }}
               />
             )}
@@ -410,7 +412,7 @@ export default async function Page({ params, searchParams }) {
                   <span itemProp="text">
                     Correct Answer:{' '}
                     <span
-                      dangerouslySetInnerHTML={{ __html: optionHtmlList[correctIdx] }}
+                      dangerouslySetInnerHTML={{ __html: sanitizeHtml(optionHtmlList[correctIdx]) }}
                     />
                   </span>
                 </section>
@@ -425,7 +427,7 @@ export default async function Page({ params, searchParams }) {
                 id="seo-explanation"
               >
                 <h3>Explanation</h3>
-                <div dangerouslySetInnerHTML={{ __html: explanationHtml }} />
+                <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(explanationHtml) }} />
               </section>
             )}
 
@@ -463,7 +465,7 @@ export default async function Page({ params, searchParams }) {
                     )}
                     <span
                       dangerouslySetInnerHTML={{
-                        __html: formatSidebarSnippet(r.questionText || '', 100),
+                        __html: sanitizeHtml(formatSidebarSnippet(r.questionText || '', 100)),
                       }}
                     />
                   </Link>

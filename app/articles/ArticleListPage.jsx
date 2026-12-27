@@ -9,20 +9,17 @@ import Breadcrumb from '@/components/Breadcrumb';
 import { ChevronLeft, ChevronRight, BookOpen, Target, FileText, Info } from 'lucide-react';
 import styles from "./ArticleListPage.module.css";
 
-// Safe excerpt builder (client-side)
+// Safe excerpt builder (client-side, no innerHTML sink)
 const toPlainText = (html = '') => {
-  // Add spaces after block-level tags so textContent doesn't squash text together
-  const spacedHtml = html
+  const spacedHtml = String(html)
     .replace(/<\/(td|th|tr|p|div|h[1-6]|li)>/gi, ' ')
     .replace(/<br\s*\/?>/gi, ' ');
-
-  if (typeof document === 'undefined') {
-    return spacedHtml.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-  }
-  const el = document.createElement('div');
-  el.innerHTML = spacedHtml;
-  const text = el.textContent || el.innerText || '';
-  return text.replace(/\s+/g, ' ').trim();
+  return spacedHtml
+    .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 };
 const excerpt = (html = '', n = 160) => {
   const t = toPlainText(html);

@@ -8,6 +8,8 @@
  * so the rendered math is present in the initial HTML for crawlers.
  */
 
+import { sanitizeHtml } from '@/utils/sanitizeHtml';
+
 /**
  * @param {object} props
  * @param {string}  props.html        - Pre-rendered HTML from renderMathSSR()
@@ -19,7 +21,7 @@ export default function ServerMathContent({ html = '', className = '', tag = 'di
   return (
     <Tag
       className={className}
-      dangerouslySetInnerHTML={{ __html: html }}
+      dangerouslySetInnerHTML={{ __html: sanitizeHtml(html) }}
     />
   );
 }

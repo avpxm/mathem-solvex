@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { renderMathSSR } from '@/utils/renderMathSSR';
+import { sanitizeHtml } from '@/utils/sanitizeHtml';
 
 const MathPreview = ({ latexString = '', className = '', style = {} }) => {
   const isAlreadyKaTeX = typeof latexString === 'string' && (latexString.includes('class="katex"') || latexString.includes('class=\'katex\''));
@@ -32,7 +33,7 @@ const MathPreview = ({ latexString = '', className = '', style = {} }) => {
     <div
       className={className}
       style={{ whiteSpace: 'pre-wrap', ...style }}
-      dangerouslySetInnerHTML={{ __html: htmlContent }}
+      dangerouslySetInnerHTML={{ __html: sanitizeHtml(htmlContent) }}
     />
   );
 };

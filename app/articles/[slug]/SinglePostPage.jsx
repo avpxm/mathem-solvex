@@ -21,6 +21,7 @@ import api from "@/api";
 import SmartImage from '@/components/SmartImage';
 import toast from 'react-hot-toast';
 import Breadcrumb from '@/components/Breadcrumb';
+import { sanitizeHtml } from '@/utils/sanitizeHtml';
 import styles from "./SinglePostPage.module.css";
 
 import {
@@ -285,7 +286,7 @@ export default function SinglePostPage({ initialPost, initialRecentPosts, initia
           <div
             ref={contentRef}
             className={styles.postContent}
-            dangerouslySetInnerHTML={{ __html: post.content }}
+            dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.content) }}
           />
 
           {post.videoURL && (

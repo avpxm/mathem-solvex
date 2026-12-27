@@ -39,12 +39,31 @@ const nextConfig = {
         ],
       },
       {
-        // Public cache headers for indexable pages (exclude /api, /admin, /report-issue, /test, static files)
-        source: '/((?!api(?:/|$)|admin(?:/|$)|report-issue(?:/|$)|test(?:/|$)|_next/|.*\\.(?:ico|png|jpg|jpeg|svg|webp|avif|woff|woff2|pdf|xml|txt|js|css|map)$).*)',
+        // Never cache API, admin, report-issue, test, or custom print routes
+        source: '/(api|admin|report-issue|test)(.*)',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'private, no-store',
+          },
+        ],
+      },
+      {
+        // Public cache headers for indexable pages (exclude /api, /admin, /report-issue, /test, /questions/print, static files)
+        source: '/((?!api(?:/|$)|admin(?:/|$)|report-issue(?:/|$)|test(?:/|$)|questions/print(?:/|$)|_next/|.*\\.(?:ico|png|jpg|jpeg|svg|webp|avif|woff|woff2|pdf|xml|txt|js|css|map)$).*)',
         headers: [
           {
             key: 'Cache-Control',
             value: 'public, s-maxage=3600, stale-while-revalidate=86400',
+          },
+        ],
+      },
+      {
+        source: '/questions/print',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'private, no-store',
           },
         ],
       },
