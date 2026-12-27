@@ -62,29 +62,29 @@ const Footer = () => {
         <div className={styles.footerColumn}>
           <h4>Quick Links</h4>
           <ul>
-            <li><Link href="/">Home</Link></li>
-            <li><Link href="/articles">Blog</Link></li>
-            <li><Link href="/about">About</Link></li>
-            <li><Link href="/results">Results</Link></li>
-            <li><Link href="/contact">Contact Us</Link></li>
+            <li><Link href="/" prefetch={false}>Home</Link></li>
+            <li><Link href="/articles" prefetch={false}>Blog</Link></li>
+            <li><Link href="/about" prefetch={false}>About</Link></li>
+            <li><Link href="/results" prefetch={false}>Results</Link></li>
+            <li><Link href="/contact" prefetch={false}>Contact Us</Link></li>
             <li><a href="https://maarula.in/faculty" target="_blank" rel="noopener noreferrer">Faculty</a></li>
           </ul>
         </div>
         <div className={styles.footerColumn}>
           <h4>Exams</h4>
           <ul>
-            <li><Link href="/questions?exam=NIMCET">NIMCET</Link></li>
-            <li><Link href="/questions?exam=CUET PG">CUET PG</Link></li>
-            <li><Link href="/questions?exam=VITMEE">VITMEE</Link></li>
-            <li><Link href="/questions?exam=JAMIA">JAMIA</Link></li>
-            <li><Link href="/questions?exam=MAH-CET">MAH-CET</Link></li>
+            <li><Link href="/questions?exam=NIMCET" prefetch={false}>NIMCET</Link></li>
+            <li><Link href="/questions?exam=CUET PG" prefetch={false}>CUET PG</Link></li>
+            <li><Link href="/questions?exam=VITMEE" prefetch={false}>VITMEE</Link></li>
+            <li><Link href="/questions?exam=JAMIA" prefetch={false}>JAMIA</Link></li>
+            <li><Link href="/questions?exam=MAH-CET" prefetch={false}>MAH-CET</Link></li>
           </ul>
         </div>
         <div className={styles.footerColumn}>
           <h4>Free Resources</h4>
           <ul>
-            <li><Link href="/questions">Previous Year Papers</Link></li>
-            <li><Link href="/topics">Topic-Wise PYQ Hubs</Link></li>
+            <li><Link href="/questions" prefetch={false}>Previous Year Papers</Link></li>
+            <li><Link href="/topics" prefetch={false}>Topic-Wise PYQ Hubs</Link></li>
             <li><a href="https://maarulaclasses.classx.co.in/test-series" target="_blank" rel="noopener noreferrer">Free Mock Tests</a></li>
             <li><a href="https://www.youtube.com/channel/UCbwZSQOJnn9ZkkT3dTiUCWg" target="_blank" rel="noopener noreferrer">Strategy Videos</a></li>
             <li><a href="https://maarula.in/resources/" target="_blank" rel="noopener noreferrer">Syllabus</a></li>

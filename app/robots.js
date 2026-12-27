@@ -35,7 +35,7 @@ export default function robots() {
         disallow: ["/api/", "/admin/", "/report-issue/"],
       },
       {
-        userAgent: "Googlebot",
+        userAgent: ["Googlebot", "Bingbot"],
         allow: "/",
         disallow: ["/api/", "/admin/", "/report-issue/"],
       },

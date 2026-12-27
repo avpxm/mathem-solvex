@@ -39,13 +39,14 @@ const AwardCarousel = () => {
         {allImages.map((winner, index) => (
           <div className={styles.card} key={index}>
             <Image
-              /* Reverted Cloudinary transform due to 401 unauthorized error on this account */
+              /* Bypass /_next/image for Cloudinary URLs to cut Vercel image-optimization usage */
               src={winner.imageUrl}
               alt={`Award winner ${winner.name}`}
               className={styles.cardImage}
               width={250}
               height={350}
               sizes="250px"
+              unoptimized
               /* PERF: All award images are below-fold in a marquee — lazy load */
               loading="lazy"
             />

@@ -84,6 +84,7 @@ export default async function TopicsDirectoryPage() {
                 <Link
                   key={`${item.subjectSlug}-${item.topicSlug}`}
                   href={`/topics/${item.subjectSlug}/${item.topicSlug}`}
+                  prefetch={false}
                   className={styles.topicCard}
                 >
                   <div className={styles.topicCardTop}>

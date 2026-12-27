@@ -74,28 +74,28 @@ const Header = () => {
           <Link href="/" className={pathname === '/' ? styles.active : ''}>Home</Link>
 
           <div className={styles.dropdown}>
-            <Link href="/questions" className={`${styles.dropdownToggle} ${(pathname.startsWith('/questions') || pathname.startsWith('/question')) ? styles.active : ''}`}>Previous Year Questions <ChevronDown size={16} /></Link>
+            <Link href="/questions" prefetch={false} className={`${styles.dropdownToggle} ${(pathname.startsWith('/questions') || pathname.startsWith('/question')) ? styles.active : ''}`}>Previous Year Questions <ChevronDown size={16} /></Link>
             <div className={styles.dropdownMenu}>
-              <Link href="/questions?exam=NIMCET">NIMCET</Link>
-              <Link href="/questions?exam=CUET PG">CUET PG</Link>
-              <Link href="/questions?exam=JAMIA">JAMIA</Link>
-              <Link href="/questions?exam=MAH-CET">MAH-CET</Link>
-              <Link href="/questions?exam=AMU">AMU</Link>
-              <Link href="/questions?exam=VITMEE">VITMEE</Link>
+              <Link href="/questions?exam=NIMCET" prefetch={false}>NIMCET</Link>
+              <Link href="/questions?exam=CUET PG" prefetch={false}>CUET PG</Link>
+              <Link href="/questions?exam=JAMIA" prefetch={false}>JAMIA</Link>
+              <Link href="/questions?exam=MAH-CET" prefetch={false}>MAH-CET</Link>
+              <Link href="/questions?exam=AMU" prefetch={false}>AMU</Link>
+              <Link href="/questions?exam=VITMEE" prefetch={false}>VITMEE</Link>
               <div className={styles.divider}></div>
-              <Link href="/topics" className={styles.specialLink}>Topic-Wise PYQ Hubs</Link>
-              <Link href="/resources" className={styles.specialLink}>PYQ Paper Downloads</Link>
-              <Link href="/test" className={styles.specialLink}>Practice Paper</Link>
+              <Link href="/topics" prefetch={false} className={styles.specialLink}>Topic-Wise PYQ Hubs</Link>
+              <Link href="/resources" prefetch={false} className={styles.specialLink}>PYQ Paper Downloads</Link>
+              <Link href="/test" prefetch={false} className={styles.specialLink}>Practice Paper</Link>
             </div>
           </div>
 
-          <Link href="/articles" className={pathname.startsWith('/articles') ? styles.active : ''}>Latest Update</Link>
+          <Link href="/articles" prefetch={false} className={pathname.startsWith('/articles') ? styles.active : ''}>Latest Update</Link>
 
           <div className={styles.dropdown}>
             <span className={`${styles.dropdownToggle} ${(pathname.startsWith('/resources') || pathname.startsWith('/results') || pathname.startsWith('/about')) ? styles.active : ''}`}>Resources <ChevronDown size={16} /></span>
             <div className={styles.dropdownMenu}>
-              <Link href="/resources" className={styles.highlightLink}>PYQ PDF Downloads</Link>
-              <Link href="/results">Results</Link>
+              <Link href="/resources" prefetch={false} className={styles.highlightLink}>PYQ PDF Downloads</Link>
+              <Link href="/results" prefetch={false}>Results</Link>
               <a href="https://maarulaclasses.classx.co.in/new-courses" target="_blank" rel="noopener noreferrer">Our Courses</a>
               <a href="https://maarulaclasses.classx.co.in/test-series" target="_blank" rel="noopener noreferrer">Test Series</a>
               <Link href="/about">About Us</Link>

@@ -2,13 +2,11 @@
 
 import Image from "next/image";
 
-const OPTIMIZABLE_HOST_PATTERN = /(^|\/\/)(?:[^/]+\.)?(?:r2\.dev|maarula\.in)$|^https?:\/\/res\.cloudinary\.com\//i;
-
 function shouldBypassOptimization(src) {
   if (!src || typeof src !== "string") return true;
   if (src.startsWith("/")) return src.toLowerCase().endsWith(".svg");
-  if (src.startsWith("data:") || src.startsWith("blob:")) return true;
-  return !OPTIMIZABLE_HOST_PATTERN.test(src) || src.toLowerCase().endsWith(".svg");
+  // Load remote assets (R2, Cloudinary, external hosts) directly to avoid /_next/image quota usage
+  return true;
 }
 
 export default function SmartImage({

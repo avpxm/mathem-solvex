@@ -39,6 +39,16 @@ const nextConfig = {
         ],
       },
       {
+        // Public cache headers for indexable pages (exclude /api, /admin, /report-issue, /test, static files)
+        source: '/((?!api(?:/|$)|admin(?:/|$)|report-issue(?:/|$)|test(?:/|$)|_next/|.*\\.(?:ico|png|jpg|jpeg|svg|webp|avif|woff|woff2|pdf|xml|txt|js|css|map)$).*)',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, s-maxage=3600, stale-while-revalidate=86400',
+          },
+        ],
+      },
+      {
         // Cache static assets aggressively
         source: '/(.*)\\.(ico|png|jpg|jpeg|svg|webp|avif|woff|woff2)',
         headers: [

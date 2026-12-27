@@ -1128,7 +1128,7 @@ const QuestionLibraryPage = ({ initialQuestions = [], initialTotalDocs = 0, init
                           </button>
                         )}
                       </div>
-                      <Link href={`/question/${q?._id}`} className={styles.cardBodyLink}>
+                      <Link href={`/question/${q?._id}`} prefetch={false} className={styles.cardBodyLink}>
                         <div className={styles.questionText}>
                           <MathPreview latexString={q?.questionText || ''} />
                         </div>

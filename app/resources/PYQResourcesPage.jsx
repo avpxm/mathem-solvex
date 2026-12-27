@@ -147,7 +147,7 @@ const PYQResourcesPage = ({ localPdfs = [], dynamicResources = {} }) => {
             </div>
             <div className={styles.recentGrid}>
               {recentlyViewed.map((pdf) => (
-                <Link href={`/resources/viewer/${pdf.slug}`} key={pdf.slug} className={styles.recentCard}>
+                <Link href={`/resources/viewer/${pdf.slug}`} prefetch={false} key={pdf.slug} className={styles.recentCard}>
                   <div className={styles.recentIcon}><BookOpen size={20} /></div>
                   <div className={styles.recentInfo}>
                     <h3>{pdf.name}</h3>
@@ -165,7 +165,7 @@ const PYQResourcesPage = ({ localPdfs = [], dynamicResources = {} }) => {
             const totalPapers = (data.yearwise?.length || 0) + (data.topicwise?.length || 0);
             
             return (
-              <Link href={`/resources/${exam}`} 
+              <Link href={`/resources/${exam}`} prefetch={false} 
                 key={exam} 
                 className={styles.pExamCard}
                 style={{ '--index': index }}
@@ -300,11 +300,11 @@ const PYQResourcesPage = ({ localPdfs = [], dynamicResources = {} }) => {
                 
                 <div className={styles.pdfActions}>
                   {pdf.year && (
-                    <Link href={`/test?exam=${encodeURIComponent(formattedExamName)}&year=${pdf.year}`} className={styles.pSolveBtn}>
+                    <Link href={`/test?exam=${encodeURIComponent(formattedExamName)}&year=${pdf.year}`} prefetch={false} className={styles.pSolveBtn}>
                       <Sparkles size={16} /> <span>Live Test</span>
                     </Link>
                   )}
-                  <Link href={`/resources/viewer/${pdf.slug}`} className={styles.pDownloadBtn}>
+                  <Link href={`/resources/viewer/${pdf.slug}`} prefetch={false} className={styles.pDownloadBtn}>
                     <BookOpen size={18} /> 
                     <span>View Online</span>
                   </Link>

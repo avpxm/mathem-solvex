@@ -76,13 +76,13 @@ const SITE_URL = 'https://question.maarula.in';
 export async function generateStaticParams() {
   try {
     const res = await fetch(
-      `${API_BASE}/api/questions/public?limit=1000`,
+      `${API_BASE}/api/questions/public?limit=150`,
       { next: { revalidate: 86400 } },
     );
     if (!res.ok) return [];
     const data = await res.json();
     const items = Array.isArray(data) ? data : (data?.questions ?? []);
-    return items.map((q) => ({ id: String(q._id) }));
+    return items.slice(0, 150).map((q) => ({ id: String(q._id) }));
   } catch {
     // API unavailable at build time — skip SSG gracefully
     return [];
@@ -385,6 +385,7 @@ export default async function Page({ params, searchParams }) {
                 className={styles.mainImage}
                 width={800}
                 height={400}
+                unoptimized
                 loading="lazy"
                 style={{ width: '100%', height: 'auto' }}
               />
@@ -451,6 +452,7 @@ export default async function Page({ params, searchParams }) {
                   <Link
                     key={r._id}
                     href={`/question/${r._id}`}
+                    prefetch={false}
                     className={styles.relatedItem}
                   >
                     {/* Label chips for exam/year context */}
