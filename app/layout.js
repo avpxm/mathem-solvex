@@ -4,6 +4,7 @@ import "katex/dist/katex.min.css";
 import Script from "next/script";
 import ConditionalLayout from "@/components/ConditionalLayout";
 import Analytics from "@/components/Analytics";
+import { Analytics as VercelAnalytics } from "@vercel/analytics/next";
 
 const outfit = Outfit({
   subsets: ["latin"],
@@ -94,6 +95,7 @@ export default function RootLayout({ children }) {
       {/* HYDRATION: Re-added suppressHydrationWarning to body to prevent browser extension mismatches */}
       <body suppressHydrationWarning>
         <Analytics />
+        <VercelAnalytics />
         <ConditionalLayout>{children}</ConditionalLayout>
       </body>
     </html>
