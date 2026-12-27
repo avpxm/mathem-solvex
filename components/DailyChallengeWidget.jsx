@@ -187,7 +187,7 @@ export default function DailyChallengeWidget({ inline = false }) {
             <span className={styles.promptHint}>Changes daily at 12:00 AM IST · Pick an option to build your streak.</span>
           )}
 
-          <Link href={`/question/${q._id}`} className={styles.solutionLink}>
+          <Link href={`/question/${q._id}`} prefetch={false} className={styles.solutionLink}>
             View Solution &amp; Ask AI <ArrowRight size={15} aria-hidden="true" />
           </Link>
         </div>

@@ -389,7 +389,7 @@ export default function SinglePostPage({ initialPost, initialRecentPosts, initia
               <h3 className={styles.h3}>Related Articles</h3>
               <div className={styles.relatedGrid}>
                 {relatedPosts.map(rel => (
-                  <Link href={`/articles/${rel.slug}`} key={rel._id} className={styles.relatedCard}>
+                  <Link href={`/articles/${rel.slug}`} prefetch={false} key={rel._id} className={styles.relatedCard}>
                     <SmartImage
                       src={rel.featuredImage || FALLBACK_IMAGE}
                       alt={rel.title}
@@ -433,7 +433,7 @@ export default function SinglePostPage({ initialPost, initialRecentPosts, initia
             <ul className={styles.recentList}>
               {recentPosts.map((r) => (
                 <li key={r._id}>
-                  <Link href={`/articles/${r.slug}`}
+                  <Link href={`/articles/${r.slug}`} prefetch={false}
                     className={styles.recentItem}
                   >
                     <span className={styles.recentTitle}>{r.title}</span>
@@ -451,31 +451,31 @@ export default function SinglePostPage({ initialPost, initialRecentPosts, initia
             <h3 className={styles.widgetTitle}>Quick Links</h3>
             <ul className={styles.recentList}>
               <li>
-                <Link href="/questions" className={styles.recentItem}>
+                <Link href="/questions" prefetch={false} className={styles.recentItem}>
                   <span className={styles.recentTitle}>Question Bank — 17 Years PYQs</span>
                   <span className={styles.recentDate}>NIMCET, CUET PG & More</span>
                 </Link>
               </li>
               <li>
-                <Link href="/questions?exam=NIMCET" className={styles.recentItem}>
+                <Link href="/questions?exam=NIMCET" prefetch={false} className={styles.recentItem}>
                   <span className={styles.recentTitle}>NIMCET Previous Year Questions</span>
                   <span className={styles.recentDate}>Practice with solutions</span>
                 </Link>
               </li>
               <li>
-                <Link href="/questions?exam=CUET PG" className={styles.recentItem}>
+                <Link href="/questions?exam=CUET PG" prefetch={false} className={styles.recentItem}>
                   <span className={styles.recentTitle}>CUET PG Practice Questions</span>
                   <span className={styles.recentDate}>Topic-wise preparation</span>
                 </Link>
               </li>
               <li>
-                <Link href="/resources" className={styles.recentItem}>
+                <Link href="/resources" prefetch={false} className={styles.recentItem}>
                   <span className={styles.recentTitle}>📄 Download PYQ Papers (PDF)</span>
                   <span className={styles.recentDate}>Free downloads</span>
                 </Link>
               </li>
               <li>
-                <Link href="/about" className={styles.recentItem}>
+                <Link href="/about" prefetch={false} className={styles.recentItem}>
                   <span className={styles.recentTitle}>🏫 About Maarula Classes</span>
                   <span className={styles.recentDate}>India's top MCA coaching</span>
                 </Link>

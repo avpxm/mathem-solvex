@@ -148,11 +148,11 @@ const ArticleListPage = ({ initialPosts, initialTotalPosts, initialTotalPages })
 
         {/* Categories Bar */}
         <nav className={styles.categoryNav} aria-label="Article categories">
-          <Link href="/articles" className={styles.catLinkActive}>All Updates</Link>
-          <Link href="/questions" className={styles.catLink}><BookOpen size={16} /> Question Bank</Link>
-          <Link href="/resources" className={styles.catLink}><FileText size={16} /> PYQ Papers</Link>
-          <Link href="/questions?exam=NIMCET" className={styles.catLink}><Target size={16} /> NIMCET</Link>
-          <Link href="/questions?exam=CUET PG" className={styles.catLink}><Target size={16} /> CUET PG</Link>
+          <Link href="/articles" prefetch={false} className={styles.catLinkActive}>All Updates</Link>
+          <Link href="/questions" prefetch={false} className={styles.catLink}><BookOpen size={16} /> Question Bank</Link>
+          <Link href="/resources" prefetch={false} className={styles.catLink}><FileText size={16} /> PYQ Papers</Link>
+          <Link href="/questions?exam=NIMCET" prefetch={false} className={styles.catLink}><Target size={16} /> NIMCET</Link>
+          <Link href="/questions?exam=CUET PG" prefetch={false} className={styles.catLink}><Target size={16} /> CUET PG</Link>
         </nav>
       </header>
 
@@ -163,7 +163,7 @@ const ArticleListPage = ({ initialPosts, initialTotalPosts, initialTotalPages })
         <div className={styles.articlesSide}>
           {/* Featured article (page 1 only) */}
           {!loading && featured && (
-            <Link href={`/articles/${featured.slug}`}
+            <Link href={`/articles/${featured.slug}`} prefetch={false}
               className={styles.featuredCard}
               aria-label={`Read: ${featured.title}`}
             >
@@ -191,7 +191,7 @@ const ArticleListPage = ({ initialPosts, initialTotalPosts, initialTotalPages })
           {!loading && gridPosts.length > 0 && (
             <section aria-label="More articles" className={styles.postGrid}>
               {gridPosts.map(post => (
-                <Link href={`/articles/${post.slug}`}
+                <Link href={`/articles/${post.slug}`} prefetch={false}
                   key={post._id}
                   className={styles.postCard}
                   aria-label={`Read: ${post.title}`}
@@ -252,19 +252,19 @@ const ArticleListPage = ({ initialPosts, initialTotalPosts, initialTotalPages })
             <h3 className={styles.widgetTitle}><Target size={18} /> Quick Links</h3>
             <ul className={styles.widgetList}>
               <li>
-                <Link href="/questions" className={styles.widgetItem}>
+                <Link href="/questions" prefetch={false} className={styles.widgetItem}>
                   <span>📚 Question Bank</span>
                   <span className={styles.widgetDesc}>17 Years of MCA PYQs</span>
                 </Link>
               </li>
               <li>
-                <Link href="/resources" className={styles.widgetItem}>
+                <Link href="/resources" prefetch={false} className={styles.widgetItem}>
                   <span>📄 Download Papers</span>
                   <span className={styles.widgetDesc}>Free PDF Downloads</span>
                 </Link>
               </li>
               <li>
-                <Link href="/about" className={styles.widgetItem}>
+                <Link href="/about" prefetch={false} className={styles.widgetItem}>
                   <span>🏫 About Maarula</span>
                   <span className={styles.widgetDesc}>India's Top Coaching</span>
                 </Link>
@@ -277,7 +277,7 @@ const ArticleListPage = ({ initialPosts, initialTotalPosts, initialTotalPages })
             <p className={styles.widgetText}>
               Preparing for NIMCET or CUET PG? Get expert guidance and study material.
             </p>
-            <Link href="/contact" className={styles.widgetBtn}>Contact Us</Link>
+            <Link href="/contact" prefetch={false} className={styles.widgetBtn}>Contact Us</Link>
           </div>
         </aside>
       </div>

@@ -4,7 +4,7 @@ import { API_BASE } from "@/lib/config";
 
 const SITE_URL = 'https://question.maarula.in';
 
-export const revalidate = 3600; // 1 hour ISR
+export const revalidate = 86400; // 24 hours ISR
 export const dynamicParams = true; // allow on-demand generation for new dynamic parameters
 
 

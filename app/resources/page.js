@@ -3,6 +3,8 @@ import { getDynamicResources, getAllPdfs } from '@/utils/pdf';
 
 const SITE_URL = 'https://question.maarula.in';
 
+export const revalidate = 3600;
+
 export const metadata = {
   title: "Download NIMCET, CUET-PG & MCA Entrance PYQ Papers PDF",
   description: "Free PDF downloads of official previous year question papers for NIMCET, CUET PG, JAMIA, MAH-CET, AMU, WB-JECA & VITMEE. Year-wise and topic-wise papers with solutions by Maarula Classes.",
@@ -25,11 +27,8 @@ export const metadata = {
   },
 };
 
-export default async function Page({ params, searchParams }) {
-  const resolvedParams = await params;
-  const resolvedSearchParams = await searchParams;
-
-  // Dynamically build the resource data from the /data/pyqPdf folder
+export default async function Page() {
+  // Build-time PDF manifest — zero runtime fs
   const dynamicResources = await getDynamicResources();
   const localPdfs = await getAllPdfs();
 
@@ -56,10 +55,8 @@ export default async function Page({ params, searchParams }) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionLd) }} />
-      <ClientComp 
-        params={resolvedParams} 
-        searchParams={resolvedSearchParams} 
-        localPdfs={localPdfs} 
+      <ClientComp
+        localPdfs={localPdfs}
         dynamicResources={dynamicResources}
       />
     </>

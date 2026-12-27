@@ -80,20 +80,20 @@ export default function HomeClient() {
           </p>
 
           <div className={styles.pyqButtons}>
-            <Link href="/questions?exam=NIMCET" className={styles.primaryBtn}>
+            <Link href="/questions?exam=NIMCET" prefetch={false} className={styles.primaryBtn}>
               Explore NIMCET PYQs
             </Link>
-            <Link href="/test?exam=CUET PG" className={styles.secondaryBtn}>
+            <Link href="/test?exam=CUET PG" prefetch={false} className={styles.secondaryBtn}>
               Take Mock Test
             </Link>
           </div>
 
           <div className={styles.chipRow}>
-            <Link href="/questions?exam=NIMCET&year=2024" className={styles.chip}>NIMCET 2024</Link>
-            <Link href="/questions?exam=CUET PG&year=2024" className={styles.chip}>CUET PG 2024</Link>
-            <Link href="/questions?exam=NIMCET&subject=Mathematics" className={styles.chip}>Mathematics</Link>
-            <Link href="/questions?exam=CUET PG&subject=Reasoning" className={styles.chip}>Reasoning</Link>
-            <Link href="/articles" className={styles.chip}>Practice Tips</Link>
+            <Link href="/questions?exam=NIMCET&year=2024" prefetch={false} className={styles.chip}>NIMCET 2024</Link>
+            <Link href="/questions?exam=CUET PG&year=2024" prefetch={false} className={styles.chip}>CUET PG 2024</Link>
+            <Link href="/questions?exam=NIMCET&subject=Mathematics" prefetch={false} className={styles.chip}>Mathematics</Link>
+            <Link href="/questions?exam=CUET PG&subject=Reasoning" prefetch={false} className={styles.chip}>Reasoning</Link>
+            <Link href="/articles" prefetch={false} className={styles.chip}>Practice Tips</Link>
           </div>
         </RevealSection>
       </section>
@@ -134,17 +134,17 @@ export default function HomeClient() {
           <RevealSection className={styles.featureCard}>
             <h3>Expert Solutions</h3>
             <p>Step-by-step verified explanations and video solutions for every complex problem.</p>
-            <Link href="/questions" className={styles.featureLink}>Browse Questions →</Link>
+            <Link href="/questions" prefetch={false} className={styles.featureLink}>Browse Questions →</Link>
           </RevealSection>
           <RevealSection className={styles.featureCard} style={{ transitionDelay: '0.1s' }}>
             <h3>Topic-wise Filter</h3>
             <p>Target your weak areas by filtering questions by subject, topic, year, and difficulty.</p>
-            <Link href="/questions?exam=NIMCET&subject=Mathematics" className={styles.featureLink}>Try Filtering →</Link>
+            <Link href="/questions?exam=NIMCET&subject=Mathematics" prefetch={false} className={styles.featureLink}>Try Filtering →</Link>
           </RevealSection>
           <RevealSection className={styles.featureCard} style={{ transitionDelay: '0.2s' }}>
             <h3>Real Exam Interface</h3>
             <p>Practice in an environment that mimics the actual exam to build speed and confidence.</p>
-            <Link href="/test?exam=NIMCET&subject=Mathematics&topic=Calculus&limit=20" className={styles.featureLink}>Start Practice Test →</Link>
+            <Link href="/test?exam=NIMCET&subject=Mathematics&topic=Calculus&limit=20" prefetch={false} className={styles.featureLink}>Start Practice Test →</Link>
           </RevealSection>
         </div>
       </section>
@@ -159,7 +159,7 @@ export default function HomeClient() {
         <AwardCarousel />
 
         <div className={styles.viewAllContainer}>
-          <Link href="/results" className={styles.viewAllButton}>
+          <Link href="/results" prefetch={false} className={styles.viewAllButton}>
             View Full Results (2023–2025) →
           </Link>
         </div>

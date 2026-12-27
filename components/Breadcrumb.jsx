@@ -48,7 +48,7 @@ export default function Breadcrumb({ items = [] }) {
           <li key={i} style={liStyle}>
             {i > 0 && <ChevronRight size={14} style={{ color: '#94a3b8', flexShrink: 0 }} />}
             {item.href && i < items.length - 1 ? (
-              <Link href={item.href} style={linkStyle}>{item.label}</Link>
+              <Link href={item.href} prefetch={false} style={linkStyle}>{item.label}</Link>
             ) : (
               <span style={currentStyle}>{item.label}</span>
             )}

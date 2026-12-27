@@ -68,6 +68,9 @@ function formatSidebarSnippet(raw = '', maxLen = 100) {
 
 const SITE_URL = 'https://question.maarula.in';
 
+export const revalidate = 86400;
+export const dynamicParams = true;
+
 /* ─────────────────────── generateStaticParams (SSG) ─────────────────────── */
 /**
  * Pre-renders popular question pages at build time (ISR-compatible).
@@ -240,9 +243,8 @@ function buildFAQJsonLd(q) {
 
 
 /* ──────────────────────────── Page Component ─────────────────────────── */
-export default async function Page({ params, searchParams }) {
+export default async function Page({ params }) {
   const resolvedParams = await params;
-  const resolvedSearchParams = await searchParams;
   const { id } = resolvedParams;
 
   /* ── Fetch data once on the server ── */
@@ -488,6 +490,7 @@ export default async function Page({ params, searchParams }) {
               {question.topic && question.subject && (
                 <Link
                   href={`/topics/${encodeURIComponent(toTopicSlug(question.subject))}/${encodeURIComponent(toTopicSlug(question.topic))}`}
+                  prefetch={false}
                   className={`${styles.relatedItem} ${styles.relatedItemStrong}`}
                 >
                   <span className={styles.relatedChip} style={{ background: 'var(--primary)', color: '#fff' }}>Topic</span>
@@ -499,6 +502,7 @@ export default async function Page({ params, searchParams }) {
               {question.subject && (
                 <Link
                   href={`/questions?exam=${encodeURIComponent(question.exam || '')}&subject=${encodeURIComponent(question.subject)}`}
+                  prefetch={false}
                   className={`${styles.relatedItem} ${styles.relatedItemStrong}`}
                 >
                   <span className={styles.relatedChip}>Subject</span>
@@ -510,6 +514,7 @@ export default async function Page({ params, searchParams }) {
               {question.year && question.exam && (
                 <Link
                   href={`/questions?exam=${encodeURIComponent(question.exam)}&year=${encodeURIComponent(question.year)}`}
+                  prefetch={false}
                   className={`${styles.relatedItem} ${styles.relatedItemStrong}`}
                 >
                   <span className={styles.relatedChip}>Year</span>
@@ -521,6 +526,7 @@ export default async function Page({ params, searchParams }) {
               {question.exam && (
                 <Link
                   href={`/questions?exam=${encodeURIComponent(question.exam)}`}
+                  prefetch={false}
                   className={styles.relatedItem}
                 >
                   All {question.exam} Questions →
@@ -528,7 +534,7 @@ export default async function Page({ params, searchParams }) {
               )}
 
               {/* 5. Cross-links to other site sections */}
-              <Link href="/resources" className={styles.relatedItem}>
+              <Link href="/resources" prefetch={false} className={styles.relatedItem}>
                 📄 Download {question.exam || ''} PYQ Papers →
               </Link>
               <Link href="/articles" className={styles.relatedItem}>

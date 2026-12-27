@@ -221,7 +221,7 @@ export default async function TopicDetailPage({ params }) {
         {renderedQuestions.length > 0 ? (
           <div className={styles.questionList}>
             {renderedQuestions.map((q) => (
-              <Link href={`/question/${q._id}`} key={q._id} className={styles.questionCard}>
+              <Link href={`/question/${q._id}`} prefetch={false} key={q._id} className={styles.questionCard}>
                 <div className={styles.qMetaRow}>
                   {q.exam && <span className={styles.examTag}>{q.exam}</span>}
                   {q.year && <span className={styles.examTag}>{q.year}</span>}

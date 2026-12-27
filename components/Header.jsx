@@ -51,9 +51,9 @@ const Header = () => {
 
       {/* Main Header */}
       <div className={styles.mainHeader}>
-        <Link href="/" className={styles.logoContainer}>
+        <Link href="/" prefetch={false} className={styles.logoContainer}>
           <Image 
-            /* PERF: Serve via Cloudinary for auto-format — local maarulalogo.png is 237KB for 52px display */
+            /* Local logo served from public/ and optimized by Next.js */
             src="/maarulalogo.png"
             alt="Mathem Solvex Logo" 
             className={styles.logo} 
@@ -71,7 +71,7 @@ const Header = () => {
         </Link>
 
         <nav className={styles.desktopNav}>
-          <Link href="/" className={pathname === '/' ? styles.active : ''}>Home</Link>
+          <Link href="/" prefetch={false} className={pathname === '/' ? styles.active : ''}>Home</Link>
 
           <div className={styles.dropdown}>
             <Link href="/questions" prefetch={false} className={`${styles.dropdownToggle} ${(pathname.startsWith('/questions') || pathname.startsWith('/question')) ? styles.active : ''}`}>Previous Year Questions <ChevronDown size={16} /></Link>
@@ -98,11 +98,11 @@ const Header = () => {
               <Link href="/results" prefetch={false}>Results</Link>
               <a href="https://maarulaclasses.classx.co.in/new-courses" target="_blank" rel="noopener noreferrer">Our Courses</a>
               <a href="https://maarulaclasses.classx.co.in/test-series" target="_blank" rel="noopener noreferrer">Test Series</a>
-              <Link href="/about">About Us</Link>
+              <Link href="/about" prefetch={false}>About Us</Link>
             </div>
           </div>
 
-          <Link href="/contact" className={pathname === '/contact' ? styles.active : ''}>Contact Us</Link>
+          <Link href="/contact" prefetch={false} className={pathname === '/contact' ? styles.active : ''}>Contact Us</Link>
         </nav>
 
         <div className={styles.headerActions}>
@@ -118,29 +118,29 @@ const Header = () => {
       {/* Mobile Navigation */}
       <div className={`${styles.mobileMenuOverlay} ${isMobileMenuOpen ? styles.isOpen : ''}`}>
         <nav className={styles.mobileNav}>
-          <Link href="/" className={pathname === '/' ? styles.active : ''} onClick={closeMobileMenu}>Home</Link>
+          <Link href="/" prefetch={false} className={pathname === '/' ? styles.active : ''} onClick={closeMobileMenu}>Home</Link>
           
           <div className={styles.mobileSectionTitle}>Question Archive</div>
-          <Link href="/questions" className={(pathname.startsWith('/questions') || pathname.startsWith('/question')) && !pathname.includes('exam=') ? styles.active : ''} onClick={closeMobileMenu}>Explore All PYQs</Link>
-          <Link href="/questions?exam=NIMCET" onClick={closeMobileMenu}>NIMCET</Link>
-          <Link href="/questions?exam=CUET PG" onClick={closeMobileMenu}>CUET PG</Link>
-          <Link href="/questions?exam=JAMIA" onClick={closeMobileMenu}>JAMIA</Link>
-          <Link href="/questions?exam=MAH-CET" onClick={closeMobileMenu}>MAH-CET</Link>
-          <Link href="/questions?exam=AMU" onClick={closeMobileMenu}>AMU</Link>
-          <Link href="/questions?exam=VITMEE" onClick={closeMobileMenu}>VITMEE</Link>
+          <Link href="/questions" prefetch={false} className={(pathname.startsWith('/questions') || pathname.startsWith('/question')) && !pathname.includes('exam=') ? styles.active : ''} onClick={closeMobileMenu}>Explore All PYQs</Link>
+          <Link href="/questions?exam=NIMCET" prefetch={false} onClick={closeMobileMenu}>NIMCET</Link>
+          <Link href="/questions?exam=CUET PG" prefetch={false} onClick={closeMobileMenu}>CUET PG</Link>
+          <Link href="/questions?exam=JAMIA" prefetch={false} onClick={closeMobileMenu}>JAMIA</Link>
+          <Link href="/questions?exam=MAH-CET" prefetch={false} onClick={closeMobileMenu}>MAH-CET</Link>
+          <Link href="/questions?exam=AMU" prefetch={false} onClick={closeMobileMenu}>AMU</Link>
+          <Link href="/questions?exam=VITMEE" prefetch={false} onClick={closeMobileMenu}>VITMEE</Link>
           
           <div className={styles.mobileSectionTitle}>Downloads & Practice</div>
-          <Link href="/topics" className={pathname.startsWith('/topics') ? styles.active : ''} onClick={closeMobileMenu}>Topic-Wise PYQ Hubs</Link>
-          <Link href="/resources" className={pathname.startsWith('/resources') ? styles.active : ''} onClick={closeMobileMenu}>PDF Material Downloads</Link>
-          <Link href="/test" className={pathname.startsWith('/test') ? styles.active : ''} onClick={closeMobileMenu}>Solve Practice Paper</Link>
+          <Link href="/topics" prefetch={false} className={pathname.startsWith('/topics') ? styles.active : ''} onClick={closeMobileMenu}>Topic-Wise PYQ Hubs</Link>
+          <Link href="/resources" prefetch={false} className={pathname.startsWith('/resources') ? styles.active : ''} onClick={closeMobileMenu}>PDF Material Downloads</Link>
+          <Link href="/test" prefetch={false} className={pathname.startsWith('/test') ? styles.active : ''} onClick={closeMobileMenu}>Solve Practice Paper</Link>
           
           <div className={styles.mobileSectionTitle}>Quick Links</div>
-          <Link href="/articles" className={pathname.startsWith('/articles') ? styles.active : ''} onClick={closeMobileMenu}>Latest Updates</Link>
-          <Link href="/results" className={pathname.startsWith('/results') ? styles.active : ''} onClick={closeMobileMenu}>Results</Link>
-          <Link href="/about" className={pathname.startsWith('/about') ? styles.active : ''} onClick={closeMobileMenu}>About Us</Link>
+          <Link href="/articles" prefetch={false} className={pathname.startsWith('/articles') ? styles.active : ''} onClick={closeMobileMenu}>Latest Updates</Link>
+          <Link href="/results" prefetch={false} onClick={closeMobileMenu}>Results</Link>
+          <Link href="/about" prefetch={false} onClick={closeMobileMenu}>About Us</Link>
           <a href="https://maarulaclasses.classx.co.in/new-courses" target="_blank" rel="noopener noreferrer" onClick={closeMobileMenu}>Our Premium Courses</a>
           
-          <Link href="/contact" className={pathname === '/contact' ? styles.active : ''} onClick={closeMobileMenu}>Contact Support</Link>
+          <Link href="/contact" prefetch={false} className={pathname === '/contact' ? styles.active : ''} onClick={closeMobileMenu}>Contact Support</Link>
         </nav>
       </div>
     </>

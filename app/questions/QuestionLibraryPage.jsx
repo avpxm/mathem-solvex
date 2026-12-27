@@ -389,7 +389,15 @@ const QuestionLibraryPage = ({ initialQuestions = [], initialTotalDocs = 0, init
 
   // Fetch questions on applied URL or studyView change
   useEffect(() => {
-    if (studyView === 'all' && isFirstMount.current && initialQuestions.length > 0) {
+    const hasActiveUrlFilters = Boolean(
+      currentAppliedFilters.exam ||
+      currentAppliedFilters.subject ||
+      currentAppliedFilters.year ||
+      currentAppliedFilters.search ||
+      currentAppliedFilters.page > 1 ||
+      currentAppliedFilters.limit !== 10
+    );
+    if (studyView === 'all' && isFirstMount.current && initialQuestions.length > 0 && !hasActiveUrlFilters) {
       isFirstMount.current = false;
       return;
     }
@@ -677,7 +685,7 @@ const QuestionLibraryPage = ({ initialQuestions = [], initialTotalDocs = 0, init
             Don't just practice questions—simulate the real exam. Browse our interactive
             Full Year-wise Question Papers to build your speed and accuracy.
           </p>
-          <Link href="/resources" className={styles.pyqPromoBtn}>
+          <Link href="/resources" prefetch={false} className={styles.pyqPromoBtn}>
             Browse Full Papers →
           </Link>
         </div>
@@ -685,13 +693,13 @@ const QuestionLibraryPage = ({ initialQuestions = [], initialTotalDocs = 0, init
         <nav className={styles.hubNav} aria-label="Browse by category">
           <h3>Quick Access by Exam or Subject</h3>
           <ul>
-            <li><Link href="/questions?exam=NIMCET">NIMCET Library</Link></li>
-            <li><Link href="/questions?exam=CUET PG">CUET PG Hub</Link></li>
-            <li><Link href="/questions?subject=Mathematics">Mathematics</Link></li>
-            <li><Link href="/questions?subject=Computer">Computer Science</Link></li>
-            <li><Link href="/questions?subject=English">General English</Link></li>
-            <li><Link href="/questions?subject=Logical%20Reasoning">Logical Reasoning</Link></li>
-            <li><Link href="/questions?subject=Aptitude">Quantitative Aptitude</Link></li>
+            <li><Link href="/questions?exam=NIMCET" prefetch={false}>NIMCET Library</Link></li>
+            <li><Link href="/questions?exam=CUET PG" prefetch={false}>CUET PG Hub</Link></li>
+            <li><Link href="/questions?subject=Mathematics" prefetch={false}>Mathematics</Link></li>
+            <li><Link href="/questions?subject=Computer" prefetch={false}>Computer Science</Link></li>
+            <li><Link href="/questions?subject=English" prefetch={false}>General English</Link></li>
+            <li><Link href="/questions?subject=Logical%20Reasoning" prefetch={false}>Logical Reasoning</Link></li>
+            <li><Link href="/questions?subject=Aptitude" prefetch={false}>Quantitative Aptitude</Link></li>
           </ul>
         </nav>
       </section>
@@ -1007,7 +1015,7 @@ const QuestionLibraryPage = ({ initialQuestions = [], initialTotalDocs = 0, init
               </span>
 
               <div className={styles.headerControls}>
-                <Link href={printSetHref} className={styles.printSetLink}>
+                <Link href={printSetHref} prefetch={false} className={styles.printSetLink}>
                   <Printer size={16} aria-hidden="true" /> Print Set
                 </Link>
                 <button

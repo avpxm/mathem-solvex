@@ -28,7 +28,7 @@ const BottomNav = () => {
             (item.href !== '/' && pathname.startsWith(item.href)) ||
             (item.href === '/questions' && pathname.startsWith('/question'));
           return (
-            <Link key={item.href} href={item.href} className={`${styles.navItem} ${isActive ? styles.active : ''}`}
+            <Link key={item.href} href={item.href} prefetch={false} className={`${styles.navItem} ${isActive ? styles.active : ''}`}
               /* A11Y: Indicate current page to screen readers */
               aria-current={isActive ? 'page' : undefined}
             >

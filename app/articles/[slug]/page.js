@@ -3,6 +3,13 @@ import { API_BASE } from "@/lib/config";
 const SITE_URL = 'https://question.maarula.in';
 const SITE_LOGO = "https://question.maarula.in/maarulalogo.png";
 
+export const revalidate = 3600;
+export const dynamicParams = true;
+
+export async function generateStaticParams() {
+  return [];
+}
+
 function stripHtml(s = '') {
   return s
     .replace(/<\/(td|th|tr|p|div|h[1-6]|li)>/gi, ' ')
@@ -57,9 +64,8 @@ export async function generateMetadata({ params }) {
   }
 }
 
-export default async function Page({ params, searchParams }) {
+export default async function Page({ params }) {
   const resolvedParams = await params;
-  const resolvedSearchParams = await searchParams;
 
   let post = null;
   let recentPosts = [];
@@ -154,7 +160,6 @@ export default async function Page({ params, searchParams }) {
       )}
       <ClientComp
         params={resolvedParams}
-        searchParams={resolvedSearchParams}
         initialPost={post}
         initialRecentPosts={recentPosts}
         initialRelatedPosts={relatedPosts}
