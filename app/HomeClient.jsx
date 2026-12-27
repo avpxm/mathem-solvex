@@ -83,7 +83,7 @@ export default function HomeClient() {
             <Link href="/questions?exam=NIMCET" className={styles.primaryBtn}>
               Explore NIMCET PYQs
             </Link>
-            <Link href="/questions?exam=CUET PG" className={styles.secondaryBtn}>
+            <Link href="/test?exam=CUET PG" className={styles.secondaryBtn}>
               Take Mock Test
             </Link>
           </div>
